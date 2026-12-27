@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.1...v0.1.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* follow Loki's distributed mode in the Loki operational dashboard ([#8](https://github.com/GlueOps/grafana-dashboards-helm/issues/8)) ([afb6082](https://github.com/GlueOps/grafana-dashboards-helm/commit/afb60827b17e9c906f5fd491e647bdc73e5b122e))
+
 ## [0.1.1](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.0...v0.1.1) (2026-12-27)
 
 
