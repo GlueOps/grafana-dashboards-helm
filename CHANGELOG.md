@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.4...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* **overview:** show the top 10 IPs as a table and keep the full dashboard for admins ([#14](https://github.com/GlueOps/grafana-dashboards-helm/issues/14)) ([4145014](https://github.com/GlueOps/grafana-dashboards-helm/commit/41450148b312b94660cb71202ecc48d82c1248ea))
+
 ## [0.1.4](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.3...v0.1.4) (2026-12-28)
 
 
