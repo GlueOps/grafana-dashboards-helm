@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.3.0...v0.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **otel:** read the collector version without target_info ([#18](https://github.com/GlueOps/grafana-dashboards-helm/issues/18)) ([fbd6a92](https://github.com/GlueOps/grafana-dashboards-helm/commit/fbd6a92b14d06c3ad82284deceb98c052422c7e6))
+
 ## [0.3.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.2.0...v0.3.0) (2026-12-28)
 
 
