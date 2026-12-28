@@ -1075,14 +1075,14 @@ data:
             "type": "tempo",
             "uid": "de7lydl3hl9fkd"
           },
-          "description": "The selected app and its direct neighbours. \"user\" stands for callers that send no traces.",
+          "description": "The selected app and its direct neighbours, averaged over the selected time. \"user\" is where a trace starts: a browser, a job, or a caller that sends no traces.",
           "fieldConfig": {
             "defaults": {},
             "overrides": []
           },
           "gridPos": {
             "h": 12,
-            "w": 13,
+            "w": 10,
             "x": 0,
             "y": 23
           },
@@ -1119,7 +1119,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "\"user\" stands for callers that send no traces.",
+          "description": "Average over the selected time. \"user\" is where a trace starts: a browser, a job, or a caller that sends no traces.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1127,11 +1127,11 @@ data:
               },
               "custom": {
                 "align": "auto",
+                "minWidth": 80,
                 "cellOptions": {
                   "type": "auto"
                 }
               },
-              "noValue": "-",
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -1146,7 +1146,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Requests/s"
+                  "options": "Req/s"
                 },
                 "properties": [
                   {
@@ -1217,8 +1217,8 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 11,
-            "x": 13,
+            "w": 14,
+            "x": 10,
             "y": 23
           },
           "id": 14,
@@ -1236,7 +1236,7 @@ data:
             "sortBy": [
               {
                 "desc": true,
-                "displayName": "Requests/s"
+                "displayName": "Req/s"
               }
             ]
           },
@@ -1299,7 +1299,7 @@ data:
                 },
                 "renameByName": {
                   "client": "App",
-                  "Value #Rate": "Requests/s",
+                  "Value #Rate": "Req/s",
                   "Value #Errors": "Errors",
                   "Value #Time": "Average time"
                 }
@@ -1313,7 +1313,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Other apps that send traces, and the databases and outside services named in this app's traces.",
+          "description": "Average over the selected time, measured by this app. An app that does not answer or sends no traces, and an outside service, show up under their address.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1321,11 +1321,11 @@ data:
               },
               "custom": {
                 "align": "auto",
+                "minWidth": 80,
                 "cellOptions": {
                   "type": "auto"
                 }
               },
-              "noValue": "-",
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -1340,7 +1340,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Requests/s"
+                  "options": "Req/s"
                 },
                 "properties": [
                   {
@@ -1411,8 +1411,8 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 11,
-            "x": 13,
+            "w": 14,
+            "x": 10,
             "y": 29
           },
           "id": 15,
@@ -1430,7 +1430,7 @@ data:
             "sortBy": [
               {
                 "desc": true,
-                "displayName": "Requests/s"
+                "displayName": "Req/s"
               }
             ]
           },
@@ -1466,7 +1466,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum by (server) (rate(traces_service_graph_request_server_seconds_sum{client=\"$app\"}[$__range])) / sum by (server) (rate(traces_service_graph_request_server_seconds_count{client=\"$app\"}[$__range]))",
+              "expr": "sum by (server) (rate(traces_service_graph_request_client_seconds_sum{client=\"$app\"}[$__range])) / sum by (server) (rate(traces_service_graph_request_client_seconds_count{client=\"$app\"}[$__range]))",
               "format": "table",
               "instant": true,
               "range": false,
@@ -1493,7 +1493,7 @@ data:
                 },
                 "renameByName": {
                   "server": "App",
-                  "Value #Rate": "Requests/s",
+                  "Value #Rate": "Req/s",
                   "Value #Errors": "Errors",
                   "Value #Time": "Average time"
                 }
