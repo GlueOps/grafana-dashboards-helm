@@ -2,4 +2,4 @@ apiVersion: v2
 name: grafana-dashboards
 description: Grafana dashboards for the GlueOps monitoring stack
 type: application
-version: 0.1.4
+version: 0.2.0
