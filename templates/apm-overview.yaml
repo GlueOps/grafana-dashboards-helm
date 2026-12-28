@@ -1072,50 +1072,6 @@ data:
         },
         {
           "datasource": {
-            "type": "tempo",
-            "uid": "de7lydl3hl9fkd"
-          },
-          "description": "The selected app and its direct neighbours, averaged over the selected time. \"user\" is where a trace starts: a browser, a job, or a caller that sends no traces.",
-          "fieldConfig": {
-            "defaults": {},
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 12,
-            "w": 10,
-            "x": 0,
-            "y": 23
-          },
-          "id": 13,
-          "options": {
-            "nodes": {},
-            "edges": {},
-            "zoomMode": "cooperative"
-          },
-          "pluginVersion": "13.0.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "tempo",
-                "uid": "de7lydl3hl9fkd"
-              },
-              "queryType": "serviceMap",
-              "refId": "A",
-              "serviceMapQuery": [
-                "{client=\"$app\"}",
-                "{server=\"$app\"}"
-              ],
-              "serviceMapIncludeNamespace": false,
-              "limit": 20,
-              "tableType": "traces",
-              "filters": []
-            }
-          ],
-          "title": "Service map",
-          "type": "nodeGraph"
-        },
-        {
-          "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
@@ -1143,6 +1099,18 @@ data:
               }
             },
             "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "App"
+                },
+                "properties": [
+                  {
+                    "id": "custom.minWidth",
+                    "value": 180
+                  }
+                ]
+              },
               {
                 "matcher": {
                   "id": "byName",
@@ -1216,9 +1184,9 @@ data:
             ]
           },
           "gridPos": {
-            "h": 6,
-            "w": 14,
-            "x": 10,
+            "h": 8,
+            "w": 12,
+            "x": 0,
             "y": 23
           },
           "id": 14,
@@ -1340,6 +1308,18 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "App"
+                },
+                "properties": [
+                  {
+                    "id": "custom.minWidth",
+                    "value": 180
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Req/s"
                 },
                 "properties": [
@@ -1410,10 +1390,10 @@ data:
             ]
           },
           "gridPos": {
-            "h": 6,
-            "w": 14,
-            "x": 10,
-            "y": 29
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 23
           },
           "id": 15,
           "options": {
@@ -1501,6 +1481,50 @@ data:
             }
           ],
           "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "de7lydl3hl9fkd"
+          },
+          "description": "The selected app and its direct neighbours, averaged over the selected time. \"user\" is where a trace starts: a browser, a job, or a caller that sends no traces. 0 ms means the service sends no traces; the table above has the time this app waited. Press v for full screen.",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 18,
+            "w": 24,
+            "x": 0,
+            "y": 31
+          },
+          "id": 13,
+          "options": {
+            "nodes": {},
+            "edges": {},
+            "zoomMode": "cooperative"
+          },
+          "pluginVersion": "13.0.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "tempo",
+                "uid": "de7lydl3hl9fkd"
+              },
+              "queryType": "serviceMap",
+              "refId": "A",
+              "serviceMapQuery": [
+                "{client=\"$app\"}",
+                "{server=\"$app\"}"
+              ],
+              "serviceMapIncludeNamespace": false,
+              "limit": 20,
+              "tableType": "traces",
+              "filters": []
+            }
+          ],
+          "title": "Service map",
+          "type": "nodeGraph"
         }
       ],
       "preload": false,
