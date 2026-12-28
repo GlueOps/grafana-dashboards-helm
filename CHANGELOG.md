@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.2.0...v0.3.0) (2026-12-28)
+
+
+### Features
+
+* show customers correct numbers and working links on their dashboards ([#16](https://github.com/GlueOps/grafana-dashboards-helm/issues/16)) ([598ea44](https://github.com/GlueOps/grafana-dashboards-helm/commit/598ea44de2dd877d955bbf52cfc3d0ce47a111e1))
+
 ## [0.2.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.4...v0.2.0) (2026-12-28)
 
 
