@@ -3167,7 +3167,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "description": "The 10 addresses with the most requests in the last 24 hours, updated every minute. The time picker does not change it. Counts visitors from outside the cluster, for apps that send traces.",
+              "description": "The 10 addresses with the most requests in the 24 hours before the end of the selected time. Counts visitors from outside the cluster, for apps that send traces.",
               "targets": [
                 {
                   "datasource": {
@@ -3210,6 +3210,16 @@ data:
                 "defaults": {
                   "custom": {
                     "align": "auto"
+                  },
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": null
+                      }
+                    ]
                   }
                 },
                 "overrides": [
