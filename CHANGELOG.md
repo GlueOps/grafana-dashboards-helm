@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.2...v0.1.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **apm:** use routes instead of raw URLs and repair the details table ([#10](https://github.com/GlueOps/grafana-dashboards-helm/issues/10)) ([03cad19](https://github.com/GlueOps/grafana-dashboards-helm/commit/03cad19475ea6c57570ff5ee68f0312065d9bf81))
+
 ## [0.1.2](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.1...v0.1.2) (2026-12-27)
 
 
