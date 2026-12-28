@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.3...v0.1.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* **tempo:** rebuild the Tempo operational dashboard for Tempo 3 ([#12](https://github.com/GlueOps/grafana-dashboards-helm/issues/12)) ([9b54954](https://github.com/GlueOps/grafana-dashboards-helm/commit/9b54954b65772422c49346832f2df29f321fa277))
+
 ## [0.1.3](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.1.2...v0.1.3) (2026-12-28)
 
 
