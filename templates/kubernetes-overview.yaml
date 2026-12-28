@@ -778,6 +778,7 @@ data:
                         }
                     },
                     "links": [],
+                    "unit": "percent",
                     "mappings": [],
                     "thresholds": {
                         "mode": "absolute",
@@ -1371,6 +1372,7 @@ data:
                     "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
+                "unit": "suffix: cores",
                 "mappings": [],
                 "thresholds": {
                     "mode": "absolute",
@@ -1422,7 +1424,7 @@ data:
                 "refId": "A"
                 }
             ],
-            "title": "CPU usage by pod",
+            "title": "CPU usage by app",
             "type": "timeseries"
             },
             {
@@ -1992,6 +1994,7 @@ data:
                     "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
+                "noValue": "No CPU limits set",
                 "mappings": [],
                 "thresholds": {
                     "mode": "absolute",
@@ -2040,7 +2043,7 @@ data:
                 "refId": "A"
                 }
             ],
-            "title": "CPU throttle by Container",
+            "title": "CPU throttle by app",
             "type": "timeseries"
             },
             {
@@ -2145,7 +2148,7 @@ data:
                 "refId": "A"
                 }
             ],
-            "title": "Memory Usage by Pod",
+            "title": "Memory Usage by app",
             "type": "timeseries"
             },
             {
@@ -2244,7 +2247,7 @@ data:
                 "refId": "A"
                 }
             ],
-            "title": "Containers OOM Killed by pod",
+            "title": "Containers OOM Killed by app",
             "type": "timeseries"
             },
             {
@@ -2349,7 +2352,7 @@ data:
                 "refId": "A"
                 }
             ],
-            "title": "Receive Bandwidth by Pod",
+            "title": "Receive Bandwidth by app",
             "type": "timeseries"
             },
             {
@@ -2454,7 +2457,7 @@ data:
                 "refId": "A"
                 }
             ],
-            "title": "Container Restarts by pod",
+            "title": "Container Restarts by app",
             "type": "timeseries"
             },
             {
@@ -2664,7 +2667,7 @@ data:
                 "refId": "A"
                 }
             ],
-            "title": "Transmit Bandwidth By Pod",
+            "title": "Transmit Bandwidth by app",
             "type": "timeseries"
             },
             {

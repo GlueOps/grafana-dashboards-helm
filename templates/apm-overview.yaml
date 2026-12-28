@@ -904,7 +904,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "PR95"
+                  "options": "P95"
                 },
                 "properties": [
                   {
@@ -975,7 +975,7 @@ data:
               "hide": false,
               "instant": false,
               "range": true,
-              "refId": "PR95"
+              "refId": "P95"
             },
             {
               "datasource": {
@@ -1011,9 +1011,9 @@ data:
                 "includeByName": {},
                 "indexByName": {
                   "Time": 0,
-                  "Trend #PR95 Trend": 7,
+                  "Trend #P95 Trend": 7,
                   "Trend #Request Rate Trend": 5,
-                  "Value #PR95": 8,
+                  "Value #P95": 8,
                   "Value #Request Rate": 6,
                   "http_request_method": 3,
                   "http_route": 2,
@@ -1024,14 +1024,14 @@ data:
                   "Trend": "Request Rate Trend",
                   "Trend #Error Rate": "Error Rate",
                   "Trend #Error Rate Trend": "Error Rate Trend",
-                  "Trend #PR95": "PR95",
-                  "Trend #PR95 Trend": "PR95 Latency Trend",
+                  "Trend #P95": "P95",
+                  "Trend #P95 Trend": "P95 Latency Trend",
                   "Trend #Request Rate": "Request Rate",
                   "Trend #Request Rate Trend": "Request Rate Trend",
                   "Value": "Request Rate",
                   "Value #A": "Error Rate",
                   "Value #Error Rate": "Error Rate",
-                  "Value #PR95": "PR95 Latency",
+                  "Value #P95": "P95 Latency",
                   "Value #Request Rate": "Request Rate",
                   "http_request_method": "Method",
                   "http_route": "Route",
