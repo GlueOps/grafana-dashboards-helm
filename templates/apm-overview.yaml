@@ -1056,6 +1056,451 @@ data:
             }
           ],
           "type": "table"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 22
+          },
+          "id": 12,
+          "panels": [],
+          "title": "Connections to other apps",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "de7lydl3hl9fkd"
+          },
+          "description": "The selected app and its direct neighbours. \"user\" stands for callers that send no traces.",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 13,
+            "x": 0,
+            "y": 23
+          },
+          "id": 13,
+          "options": {
+            "nodes": {},
+            "edges": {},
+            "zoomMode": "cooperative"
+          },
+          "pluginVersion": "13.0.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "tempo",
+                "uid": "de7lydl3hl9fkd"
+              },
+              "queryType": "serviceMap",
+              "refId": "A",
+              "serviceMapQuery": [
+                "{client=\"$app\"}",
+                "{server=\"$app\"}"
+              ],
+              "serviceMapIncludeNamespace": false,
+              "limit": 20,
+              "tableType": "traces",
+              "filters": []
+            }
+          ],
+          "title": "Service map",
+          "type": "nodeGraph"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "\"user\" stands for callers that send no traces.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                }
+              },
+              "noValue": "-",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requests/s"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "reqps"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Errors"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.01
+                        },
+                        {
+                          "color": "red",
+                          "value": 0.05
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Average time"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 11,
+            "x": 13,
+            "y": 23
+          },
+          "id": 14,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "countRows": false,
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Requests/s"
+              }
+            ]
+          },
+          "pluginVersion": "13.0.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "sum by (client) (rate(traces_service_graph_request_total{server=\"$app\"}[$__range]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Rate"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "(sum by (client) (rate(traces_service_graph_request_failed_total{server=\"$app\"}[$__range])) or 0 * sum by (client) (rate(traces_service_graph_request_total{server=\"$app\"}[$__range]))) / sum by (client) (rate(traces_service_graph_request_total{server=\"$app\"}[$__range]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Errors"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "sum by (client) (rate(traces_service_graph_request_server_seconds_sum{server=\"$app\"}[$__range])) / sum by (client) (rate(traces_service_graph_request_server_seconds_count{server=\"$app\"}[$__range]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Time"
+            }
+          ],
+          "title": "Who calls this app",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "client": 0,
+                  "Value #Rate": 1,
+                  "Value #Errors": 2,
+                  "Value #Time": 3
+                },
+                "renameByName": {
+                  "client": "App",
+                  "Value #Rate": "Requests/s",
+                  "Value #Errors": "Errors",
+                  "Value #Time": "Average time"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Other apps that send traces, and the databases and outside services named in this app's traces.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                }
+              },
+              "noValue": "-",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requests/s"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "reqps"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Errors"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.01
+                        },
+                        {
+                          "color": "red",
+                          "value": 0.05
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Average time"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 11,
+            "x": 13,
+            "y": 29
+          },
+          "id": 15,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "countRows": false,
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Requests/s"
+              }
+            ]
+          },
+          "pluginVersion": "13.0.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "sum by (server) (rate(traces_service_graph_request_total{client=\"$app\"}[$__range]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Rate"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "(sum by (server) (rate(traces_service_graph_request_failed_total{client=\"$app\"}[$__range])) or 0 * sum by (server) (rate(traces_service_graph_request_total{client=\"$app\"}[$__range]))) / sum by (server) (rate(traces_service_graph_request_total{client=\"$app\"}[$__range]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Errors"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "sum by (server) (rate(traces_service_graph_request_server_seconds_sum{client=\"$app\"}[$__range])) / sum by (server) (rate(traces_service_graph_request_server_seconds_count{client=\"$app\"}[$__range]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Time"
+            }
+          ],
+          "title": "What this app calls",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "server": 0,
+                  "Value #Rate": 1,
+                  "Value #Errors": 2,
+                  "Value #Time": 3
+                },
+                "renameByName": {
+                  "server": "App",
+                  "Value #Rate": "Requests/s",
+                  "Value #Errors": "Errors",
+                  "Value #Time": "Average time"
+                }
+              }
+            }
+          ],
+          "type": "table"
         }
       ],
       "preload": false,
