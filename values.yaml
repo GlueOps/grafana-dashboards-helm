@@ -1,2 +1,2 @@
-# -- The cluster's domain, used in links between dashboards
+# -- The cluster's domain. Its first part is the namespace that the customers' dashboards show
 captain_domain: placeholder_captain_domain

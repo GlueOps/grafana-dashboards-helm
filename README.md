@@ -20,7 +20,7 @@ Grafana also uses double curly braces, so escape them for Helm. Write a legend s
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| captain_domain | string | `"placeholder_captain_domain"` | The cluster's domain, used in links between dashboards |
+| captain_domain | string | `"placeholder_captain_domain"` | The cluster's domain. Its first part is the namespace that the customers' dashboards show |
 
 The first version was copied from `v0.13.2-rc112` of
 [platform-helm-chart-grafana-dashboards](https://github.com/GlueOps/platform-helm-chart-grafana-dashboards), which keeps the

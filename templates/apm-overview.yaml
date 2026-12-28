@@ -119,31 +119,14 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "round(avg_over_time((sum by (service_name) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\"}[$time_bucket])) * 60)[$time_bucket:1m]),1)",
+              "expr": "round(avg_over_time((sum by (service_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
               "instant": false,
-              "legendFormat": "{{`{{label_name}}`}}",
+              "legendFormat": "{{`{{service_name}}`}}",
               "range": true,
               "refId": "A"
             }
           ],
           "title": "Total Request per Minute",
-          "transformations": [
-            {
-              "id": "seriesToRows",
-              "options": {}
-            },
-            {
-              "id": "sortBy",
-              "options": {
-                "fields": {},
-                "sort": [
-                  {
-                    "field": "Time"
-                  }
-                ]
-              }
-            }
-          ],
           "type": "timeseries"
         },
         {
@@ -231,7 +214,7 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "round(avg_over_time((sum by (http_status_code) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\",http_status_code=~\"^2.*\"}[$time_bucket])) * 60)[$time_bucket:1m]),1)",
+              "expr": "round(avg_over_time((sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"2..\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
               "format": "time_series",
               "instant": false,
               "legendFormat": "Http Status 2XX",
@@ -245,7 +228,7 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "round(avg_over_time((sum by (http_status_code) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\",http_status_code=~\"^3.*\"}[5m])) * 60)[15m:1m]),1)",
+              "expr": "round(avg_over_time((sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"3..\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
               "format": "time_series",
               "hide": false,
               "instant": false,
@@ -260,7 +243,7 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "round(avg_over_time((sum by (http_status_code) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\",http_status_code=~\"^4.*\"}[5m])) * 60)[15m:1m]),1)",
+              "expr": "round(avg_over_time((sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"4..\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
               "format": "time_series",
               "hide": false,
               "instant": false,
@@ -275,7 +258,7 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "round(avg_over_time((sum by (http_status_code) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\",http_status_code=~\"^5.*\"}[5m])) * 60)[15m:1m]),1)",
+              "expr": "round(avg_over_time((sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"5..\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
               "format": "time_series",
               "hide": false,
               "instant": false,
@@ -318,7 +301,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "overall request rate per minute over last 3 minutes",
+          "description": "Requests per minute, averaged over the time bucket (10 minutes by default).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -368,7 +351,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\"}[$time_bucket])*60)",
+              "expr": "sum(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])*60)",
               "hide": false,
               "instant": false,
               "range": true,
@@ -383,13 +366,15 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "percentage of HTTP status 5xx in all requests",
+          "description": "Share of requests that failed in the selected time. A request counts as failed when the app reports an error, usually status 500 or higher. Not found and other 4xx answers do not count.",
           "fieldConfig": {
             "defaults": {
               "color": {
                 "mode": "thresholds"
               },
               "mappings": [],
+              "max": 1,
+              "min": 0,
               "thresholds": {
                 "mode": "percentage",
                 "steps": [
@@ -437,9 +422,9 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\", http_status_code=~\"5.*|\"})/sum(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\"})",
-              "instant": false,
-              "range": true,
+              "expr": "(sum(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[$__range])) or vector(0)) / sum(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__range]))",
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ],
@@ -509,10 +494,10 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\"}) by(span_name)",
-              "instant": false,
-              "legendFormat": "{{`{{label_name}}`}}",
-              "range": true,
+              "expr": "sum by (span_name)(increase(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__range]))",
+              "instant": true,
+              "legendFormat": "{{`{{span_name}}`}}",
+              "range": false,
               "refId": "A"
             }
           ],
@@ -531,6 +516,7 @@ data:
           },
           "fieldConfig": {
             "defaults": {
+              "min": 0,
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -597,10 +583,10 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "avg(span_metrics_duration_milliseconds_sum{service_name=\"$app\", span_kind=\"SPAN_KIND_SERVER\"}/span_metrics_duration_milliseconds_count{service_name=\"$app\", span_kind=\"SPAN_KIND_SERVER\"}) by (span_name)",
-              "instant": false,
+              "expr": "sum by (span_name)(rate(span_metrics_duration_milliseconds_sum{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__range])) / (sum by (span_name)(rate(span_metrics_duration_milliseconds_count{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__range])) > 0)",
+              "instant": true,
               "legendFormat": "{{`{{span_name}}`}}",
-              "range": true,
+              "range": false,
               "refId": "A"
             }
           ],
@@ -638,7 +624,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "P95 latency over last 3 minutes",
+          "description": "95 of 100 requests were answered faster than this. Measured over the time bucket (10 minutes by default).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -722,7 +708,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "round(avg_over_time(histogram_quantile(0.95,sum by (le, span_name) (rate(span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\"}[$time_bucket])))[$time_bucket:1m]), 0.1)",
+              "expr": "round(avg_over_time(histogram_quantile(0.95,sum by (le, span_name) (rate(span_metrics_duration_milliseconds_bucket{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])))[$time_bucket:1m]), 0.1)",
               "instant": false,
               "legendFormat": "{{`{{span_name}}`}}",
               "range": true,
@@ -737,7 +723,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "request rate per minute over last 3 minutes",
+          "description": "Requests per minute, averaged over the time bucket (10 minutes by default).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -821,7 +807,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "round(avg_over_time((sum by (span_name) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=\"$app\"}[$time_bucket])) * 60)[$time_bucket:1m]),1)",
+              "expr": "round(avg_over_time((sum by (span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
               "hide": false,
               "instant": false,
               "legendFormat": "{{`{{span_name}}`}}",
@@ -837,7 +823,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Details of each API",
+          "description": "Every route of the app. Error Rate is the share of requests that failed in the selected time, usually with status 500 or higher. Not found and other 4xx answers do not count.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -918,7 +904,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "PR95"
+                  "options": "P95"
                 },
                 "properties": [
                   {
@@ -972,7 +958,7 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(rate(span_metrics_calls_total{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])*60) by(service_name, http_method, http_route)",
+              "expr": "sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$time_bucket])*60)",
               "format": "time_series",
               "hide": false,
               "instant": false,
@@ -985,11 +971,11 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "histogram_quantile(0.95, sum(rate(span_metrics_duration_milliseconds_bucket{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) by (le, service_name, http_method, http_route))",
+              "expr": "histogram_quantile(0.95, sum by (le,service_name,http_request_method,http_route)(rate(span_metrics_duration_milliseconds_bucket{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$time_bucket])))",
               "hide": false,
               "instant": false,
               "range": true,
-              "refId": "PR95"
+              "refId": "P95"
             },
             {
               "datasource": {
@@ -998,11 +984,11 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "(sum(span_metrics_duration_milliseconds_count{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\", http_status_code=~\"[45]..\"}) by(service_name, http_method, http_route) or 0 * sum(span_metrics_duration_milliseconds_count{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}) by(service_name, http_method, http_route)) / sum(span_metrics_duration_milliseconds_count{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}) by(service_name, http_method, http_route)",
+              "expr": "(sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\",status_code=\"STATUS_CODE_ERROR\"}[$__range])) or 0 * sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))) / sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))",
               "format": "time_series",
               "hide": false,
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "Error Rate"
             }
           ],
@@ -1025,31 +1011,31 @@ data:
                 "includeByName": {},
                 "indexByName": {
                   "Time": 0,
-                  "Trend #PR95 Trend": 7,
+                  "Trend #P95 Trend": 7,
                   "Trend #Request Rate Trend": 5,
-                  "Value #PR95": 8,
+                  "Value #P95": 8,
                   "Value #Request Rate": 6,
-                  "http_method": 3,
+                  "http_request_method": 3,
                   "http_route": 2,
-                  "http_status_code": 4,
+                  "http_response_status_code": 4,
                   "service_name": 1
                 },
                 "renameByName": {
                   "Trend": "Request Rate Trend",
                   "Trend #Error Rate": "Error Rate",
                   "Trend #Error Rate Trend": "Error Rate Trend",
-                  "Trend #PR95": "PR95",
-                  "Trend #PR95 Trend": "PR95 Latency Trend",
+                  "Trend #P95": "P95",
+                  "Trend #P95 Trend": "P95 Latency Trend",
                   "Trend #Request Rate": "Request Rate",
                   "Trend #Request Rate Trend": "Request Rate Trend",
                   "Value": "Request Rate",
                   "Value #A": "Error Rate",
                   "Value #Error Rate": "Error Rate",
-                  "Value #PR95": "PR95 Latency",
+                  "Value #P95": "P95 Latency",
                   "Value #Request Rate": "Request Rate",
-                  "http_method": "Method",
+                  "http_request_method": "Method",
                   "http_route": "Route",
-                  "http_status_code": "Status Code",
+                  "http_response_status_code": "Status Code",
                   "service_name": "Application"
                 }
               }
@@ -1534,21 +1520,30 @@ data:
       "templating": {
         "list": [
           {
+            "hide": 2,
+            "label": "Namespace",
+            "name": "namespace",
+            "query": "{{ splitList "." .Values.captain_domain | first }}",
+            "skipUrlSync": true,
+            "type": "constant"
+          },
+          {
             "current": {
               "text": "taco-backend-stage",
               "value": "taco-backend-stage"
             },
+            "description": "Only apps with tracing turned on",
             "datasource": {
               "type": "prometheus",
               "uid": "prometheus"
             },
-            "definition": "label_values(service_name)",
+            "definition": "label_values(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\"}, service_name)",
             "includeAll": false,
             "label": "Application",
             "name": "app",
             "options": [],
             "query": {
-              "query": "label_values(service_name)",
+              "query": "label_values(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\"}, service_name)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "refresh": 1,
@@ -1564,7 +1559,7 @@ data:
               "type": "prometheus",
               "uid": "prometheus"
             },
-            "definition": "label_values(span_metrics_calls_total{service_name=\"$app\"}, http_route)",
+            "definition": "label_values(span_metrics_calls_total{job=~\"($namespace/)?$app\"}, http_route)",
             "allValue": ".*",
             "includeAll": true,
             "label": "Route",
@@ -1572,7 +1567,7 @@ data:
             "name": "route",
             "options": [],
             "query": {
-              "query": "label_values(span_metrics_calls_total{service_name=\"$app\"}, http_route)",
+              "query": "label_values(span_metrics_calls_total{job=~\"($namespace/)?$app\"}, http_route)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "refresh": 1,
