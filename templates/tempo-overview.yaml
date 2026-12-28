@@ -52,7 +52,7 @@ data:
               "type": "prometheus",
               "uid": "$ds"
             },
-            "description": "Spans per second that the distributors accept. 0 means that nothing sends spans.",
+            "description": "Spans per second that the distributors accepted, average of the last 10 minutes. 0 means that nothing sends spans.",
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -111,7 +111,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "(sum(rate(tempo_receiver_accepted_spans{namespace=\"$namespace\"}[$__rate_interval])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})) and on() 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})",
+                "expr": "(sum(rate(tempo_receiver_accepted_spans{namespace=\"$namespace\"}[10m])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})) and on() 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
@@ -292,7 +292,7 @@ data:
               "type": "prometheus",
               "uid": "$ds"
             },
-            "description": "How far the slowest reader is behind on its worst partition, estimated from the write rate of the last 15 minutes. Up to about 7 minutes is normal, because the block-builder reads in cycles of 5 minutes. \"No data\": a block-builder, live-store or metrics-generator reports no lag for a partition. It is down, or it has just started, and then \"Pods not ready\" can be 0.",
+            "description": "How far the slowest reader is behind on its worst partition, estimated from the write rate of the last 15 minutes. It uses the lowest lag of the last 7 minutes, because the block-builder reads in cycles of 5 minutes; normal is below 2 minutes. \"Reader missing\": a block-builder, live-store or metrics-generator reports no lag for a partition. It is down or has just started. This is normal for 6 to 8 minutes during a Tempo update, also when \"Pods not ready\" is 0.",
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -322,7 +322,7 @@ data:
                     "options": {
                       "match": "null+nan",
                       "result": {
-                        "text": "no data",
+                        "text": "reader missing",
                         "color": "red"
                       }
                     }
@@ -355,7 +355,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "max(tempo_ingest_group_partition_lag{namespace=\"$namespace\", container=~\"block-builder|live-store|metrics-generator\"}) * sum(max by (statefulset) (last_over_time(kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo-block-builder\"}[1h]))) / clamp_min(sum(rate(tempo_distributor_produce_records_total{namespace=\"$namespace\"}[15m])), 0.01) and on() (count(count by (container, partition) (tempo_ingest_group_partition_lag{namespace=\"$namespace\", container=~\"block-builder|live-store|metrics-generator\"})) >= 3 * sum(max by (statefulset) (last_over_time(kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo-block-builder\"}[1h]))))",
+                "expr": "max(min_over_time(tempo_ingest_group_partition_lag{namespace=\"$namespace\", container=~\"block-builder|live-store|metrics-generator\"}[7m])) * sum(max by (statefulset) (last_over_time(kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo-block-builder\"}[1h]))) / clamp_min(sum(rate(tempo_distributor_produce_records_total{namespace=\"$namespace\"}[15m])), 0.01) and on() (count(count by (container, partition) (tempo_ingest_group_partition_lag{namespace=\"$namespace\", container=~\"block-builder|live-store|metrics-generator\"})) >= 3 * sum(max by (statefulset) (last_over_time(kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo-block-builder\"}[1h]))))",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
