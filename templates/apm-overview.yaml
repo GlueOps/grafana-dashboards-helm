@@ -568,7 +568,7 @@ data:
                 "excludeByName": {
                   "Total": false,
                   "Field": true,
-                  "http_target": false
+                  "span_name": false
                 },
                 "indexByName": {},
                 "renameByName": {},
@@ -597,9 +597,9 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "avg(span_metrics_duration_milliseconds_sum{service_name=\"$app\", span_kind=\"SPAN_KIND_SERVER\"}/span_metrics_duration_milliseconds_count{service_name=\"$app\", span_kind=\"SPAN_KIND_SERVER\"}) by (http_target)",
+              "expr": "avg(span_metrics_duration_milliseconds_sum{service_name=\"$app\", span_kind=\"SPAN_KIND_SERVER\"}/span_metrics_duration_milliseconds_count{service_name=\"$app\", span_kind=\"SPAN_KIND_SERVER\"}) by (span_name)",
               "instant": false,
-              "legendFormat": "{{`{{http_target}}`}}",
+              "legendFormat": "{{`{{span_name}}`}}",
               "range": true,
               "refId": "A"
             }
@@ -972,7 +972,7 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(rate(span_metrics_calls_total{service_name=\"$app\", span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])*60) by(service_name, http_method, http_route)",
+              "expr": "sum(rate(span_metrics_calls_total{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])*60) by(service_name, http_method, http_route)",
               "format": "time_series",
               "hide": false,
               "instant": false,
@@ -985,7 +985,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "histogram_quantile(0.95, sum(rate(duration_milliseconds_bucket{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) by (le, service_name, http_method, http_route))",
+              "expr": "histogram_quantile(0.95, sum(rate(span_metrics_duration_milliseconds_bucket{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) by (le, service_name, http_method, http_route))",
               "hide": false,
               "instant": false,
               "range": true,
@@ -998,7 +998,7 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(duration_milliseconds_count{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\", http_status_code!~\"2.*|3.*\"}) by(service_name, http_method, http_route) / sum(duration_milliseconds_count{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}) by(service_name, http_method, http_route)",
+              "expr": "sum(span_metrics_duration_milliseconds_count{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\", http_status_code!~\"2.*|3.*\"}) by(service_name, http_method, http_route) / sum(span_metrics_duration_milliseconds_count{service_name=\"$app\", http_route=~\"$route\", span_kind=\"SPAN_KIND_SERVER\"}) by(service_name, http_method, http_route)",
               "format": "time_series",
               "hide": false,
               "instant": false,
@@ -1095,14 +1095,15 @@ data:
               "type": "prometheus",
               "uid": "prometheus"
             },
-            "definition": "label_values(http_route)",
+            "definition": "label_values(span_metrics_calls_total{service_name=\"$app\"}, http_route)",
+            "allValue": ".*",
             "includeAll": true,
             "label": "Route",
             "multi": true,
             "name": "route",
             "options": [],
             "query": {
-              "query": "label_values(http_route)",
+              "query": "label_values(span_metrics_calls_total{service_name=\"$app\"}, http_route)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "refresh": 1,
