@@ -3,11 +3,11 @@ kind: ConfigMap
 metadata:
   name: grafana-dashboard-ip-agg-streams
   labels:
-    grafana_developer_dashboard: "1"
     grafana_cluster_administrator_dashboard: "1"
 data:
   # Source: GlueOps/ip-aggs-steams deploy/grafana-dashboard.json. The busiest client IPs of a rolling window, from
-  # ip_agg_top_ip_requests, which ip-agg-streams remote-writes to Prometheus. Keep in sync with that file.
+  # ip_agg_top_ip_requests, which ip-agg-streams remote-writes to Prometheus. Keep in sync with that file, except for
+  # the two titles that say "outside": the collector leaves out addresses from inside the cluster.
   grafana-dashboard-ip-agg-streams.json: |
     {
       "title": "Top IPs, rolling window (ip-agg-streams)",
@@ -123,7 +123,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Unique IPs, last $window",
+          "title": "Unique outside IPs, last $window",
           "gridPos": {
             "x": 10,
             "y": 1,
@@ -150,7 +150,7 @@ data:
         {
           "id": 4,
           "type": "stat",
-          "title": "Requests, last $window",
+          "title": "Requests from outside, last $window",
           "gridPos": {
             "x": 17,
             "y": 1,
