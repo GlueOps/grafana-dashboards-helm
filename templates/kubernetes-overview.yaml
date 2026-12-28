@@ -1368,7 +1368,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "CPU Usage",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -1566,7 +1566,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "CPU intensive",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__data.fields.App}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__data.fields.App}&${__url_time_range}"
                     }
                 ],
                 "unit": "none"
@@ -1741,7 +1741,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "memory",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__data.fields.App}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__data.fields.App}&${__url_time_range}"
                     }
                 ],
                 "unit": "bytes"
@@ -1989,7 +1989,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "CPU Throttle",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -2090,7 +2090,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Memory Usage",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -2293,7 +2293,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Bandwith Utilization ",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -2398,7 +2398,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Container Restarts",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -2502,7 +2502,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Packets Dropped",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -2607,7 +2607,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Transmitted Bytes",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -2712,7 +2712,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Packets Dropped",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -2830,7 +2830,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -2934,7 +2934,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
@@ -3006,9 +3006,10 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__data.fields.service_name}&var-route=All"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__data.fields.service_name}&var-route=All&${__url_time_range}"
                     }
                 ],
+                "min": 0,
                 "mappings": [],
                 "thresholds": {
                     "mode": "absolute",
@@ -3254,7 +3255,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All&${__url_time_range}"
                     }
                 ],
                 "mappings": [],

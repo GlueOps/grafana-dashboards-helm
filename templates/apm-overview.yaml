@@ -449,6 +449,7 @@ data:
                   "viz": false
                 }
               },
+              "min": 0,
               "mappings": [],
               "unit": "short"
             },
@@ -986,8 +987,8 @@ data:
               "expr": "(sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\",status_code=\"STATUS_CODE_ERROR\"}[$__range])) or 0 * sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))) / sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))",
               "format": "time_series",
               "hide": false,
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "Error Rate"
             }
           ],
