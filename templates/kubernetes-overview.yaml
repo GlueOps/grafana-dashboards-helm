@@ -99,7 +99,7 @@ data:
                         "uid": "prometheus"
                     },
                     "editorMode": "code",
-                    "expr": "count(up{job=\"node-exporter\"})",
+                    "expr": "count(kube_node_info)",
                     "instant": false,
                     "legendFormat": "__auto",
                     "range": true,
@@ -300,7 +300,7 @@ data:
                         "uid": "prometheus"
                     },
                     "editorMode": "code",
-                    "expr": "sum by (cluster) (instance:node_num_cpu:sum{cluster=\"test\"}) ",
+                    "expr": "sum(kube_node_status_capacity{resource=\"cpu\"})",
                     "instant": false,
                     "legendFormat": "__auto",
                     "range": true,
@@ -430,7 +430,7 @@ data:
                         "uid": "prometheus"
                     },
                     "editorMode": "code",
-                    "expr": "sum(kube_daemonset_status_number_ready{})",
+                    "expr": "count(kube_daemonset_created)",
                     "instant": false,
                     "legendFormat": "__auto",
                     "range": true,
@@ -498,7 +498,7 @@ data:
                         "uid": "prometheus"
                     },
                     "editorMode": "code",
-                    "expr": "sum(kube_deployment_status_replicas_ready{})",
+                    "expr": "count(kube_deployment_created)",
                     "instant": false,
                     "legendFormat": "__auto",
                     "range": true,
@@ -679,13 +679,7 @@ data:
                         "mode": "off"
                         }
                     },
-                    "links": [
-                        {
-                        "targetBlank": true,
-                        "title": "Cpu Utilization ",
-                        "url": "https://grafana.{{ .Values.captain_domain }}/d/rYdddlPWk/node-overview?var-node=${__series.name}"
-                        }
-                    ],
+                    "links": [],
                     "mappings": [],
                     "thresholds": {
                         "mode": "absolute",
@@ -701,32 +695,7 @@ data:
                     },
                     "unit": "percent"
                     },
-                    "overrides": [
-                    {
-                        "__systemRef": "hideSeriesFrom",
-                        "matcher": {
-                        "id": "byNames",
-                        "options": {
-                            "mode": "exclude",
-                            "names": [
-                            "172.18.0.8:9100"
-                            ],
-                            "prefix": "All except:",
-                            "readOnly": true
-                        }
-                        },
-                        "properties": [
-                        {
-                            "id": "custom.hideFrom",
-                            "value": {
-                            "legend": false,
-                            "tooltip": false,
-                            "viz": true
-                            }
-                        }
-                        ]
-                    }
-                    ]
+                    "overrides": []
                 },
                 "gridPos": {
                     "h": 8,
@@ -808,13 +777,7 @@ data:
                         "mode": "off"
                         }
                     },
-                    "links": [
-                        {
-                        "targetBlank": true,
-                        "title": "Memory Utilization",
-                        "url": "https://grafana.{{ .Values.captain_domain }}/d/rYdddlPWk/node-overview?var-node=${__series.name}"
-                        }
-                    ],
+                    "links": [],
                     "mappings": [],
                     "thresholds": {
                         "mode": "absolute",
@@ -911,13 +874,7 @@ data:
                         "mode": "off"
                         }
                     },
-                    "links": [
-                        {
-                        "targetBlank": true,
-                        "title": "Network Utilization",
-                        "url": "https://grafana.{{ .Values.captain_domain }}/d/rYdddlPWk/node-overview?var-node=${__field.labels.instance}"
-                        }
-                    ],
+                    "links": [],
                     "mappings": [],
                     "thresholds": {
                         "mode": "absolute",
@@ -962,7 +919,7 @@ data:
                         "uid": "prometheus"
                     },
                     "editorMode": "code",
-                    "expr": "irate(node_network_receive_bytes_total{}[$__rate_interval])*8",
+                    "expr": "irate(node_network_receive_bytes_total{device!~\"lo|veth.*|cali.*|cni.*|flannel.*\"}[$__rate_interval])",
                     "instant": false,
                     "legendFormat": "recv {{`{{device}}`}}-{{`{{instance}}`}}",
                     "range": true,
@@ -1015,13 +972,7 @@ data:
                         "mode": "off"
                         }
                     },
-                    "links": [
-                        {
-                        "targetBlank": true,
-                        "title": "Network Utilization",
-                        "url": "https://grafana.{{ .Values.captain_domain }}/d/rYdddlPWk/node-overview?var-node=${__field.labels.instance}"
-                        }
-                    ],
+                    "links": [],
                     "mappings": [],
                     "thresholds": {
                         "mode": "absolute",
@@ -1066,7 +1017,7 @@ data:
                         "uid": "prometheus"
                     },
                     "editorMode": "code",
-                    "expr": "irate(node_network_transmit_bytes_total{}[$__rate_interval])*8",
+                    "expr": "irate(node_network_transmit_bytes_total{device!~\"lo|veth.*|cali.*|cni.*|flannel.*\"}[$__rate_interval])",
                     "instant": false,
                     "legendFormat": "{{`{{device}}`}}-{{`{{instance}}`}}",
                     "range": true,
@@ -1077,7 +1028,7 @@ data:
                 "type": "timeseries"
                 }
             ],
-            "title": "Nodes",
+            "title": "Nodes (whole cluster)",
             "type": "row"
             },
             {
@@ -1090,7 +1041,7 @@ data:
             },
             "id": 15,
             "panels": [],
-            "title": "Apps",
+            "title": "Apps (namespace $namespace)",
             "type": "row"
             },
             {
@@ -1149,7 +1100,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(kube_pod_status_ready{namespace= \"$namespace\"})",
+                "expr": "count(kube_deployment_created{namespace=\"$namespace\"})",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -1358,7 +1309,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(kube_pod_status_phase{phase!=\"Running\" , namespace=\"$namespace\"})",
+                "expr": "sum(kube_pod_status_phase{phase=~\"Pending|Unknown|Failed\", namespace=\"$namespace\"})",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -1366,6 +1317,7 @@ data:
                 }
             ],
             "title": "Pods not running",
+            "description": "Pending, failed or unknown. Crashing apps appear under CrashLoopBackOff.",
             "type": "stat"
             },
             {
@@ -1416,7 +1368,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "CPU Usage",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-datasource=prometheus&var-cluster=test&${namespace:queryparam}&var-workload=${__field.labels.label_app_kubernetes_io_name}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
                     }
                 ],
                 "mappings": [],
@@ -1463,7 +1415,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"$namespace\",container!=''} * on(pod) group_left(label_app_kubernetes_io_name) max by (pod, label_app_kubernetes_io_name) (kube_pod_labels{namespace=\"$namespace\", label_app_kubernetes_io_name!=''})) by (label_app_kubernetes_io_name)",
+                "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"$namespace\",container!=''} * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -1517,6 +1469,7 @@ data:
                     }
                 },
                 "mappings": [],
+                "noValue": "None reported",
                 "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -1561,7 +1514,7 @@ data:
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "sum(kube_pod_container_status_waiting{namespace=\"$namespace\",container!=''} * on(pod) group_left(label_app_kubernetes_io_name) max by (pod, label_app_kubernetes_io_name) (kube_pod_labels{namespace=\"$namespace\", label_app_kubernetes_io_name!=''})) by (label_app_kubernetes_io_name)",
+                "expr": "sum by (workload) (kube_pod_container_status_waiting_reason{namespace=\"$namespace\",reason=\"CrashLoopBackOff\"} * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -1613,7 +1566,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "CPU intensive",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__data.fields.App}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__data.fields.App}"
                     }
                 ],
                 "unit": "none"
@@ -1624,7 +1577,7 @@ data:
                 {
                 "id": "joinByField",
                 "options": {
-                    "byField": "label_app_kubernetes_io_name",
+                    "byField": "workload",
                     "mode": "outer"
                 }
                 },
@@ -1636,22 +1589,22 @@ data:
                     "Value #C": false,
                     "Value #D": false,
                     "Value #E": false,
-                    "label_app_kubernetes_io_name 2": true,
-                    "label_app_kubernetes_io_name 3": true,
-                    "label_app_kubernetes_io_name 4": true,
-                    "label_app_kubernetes_io_name 5": true
+                    "workload 2": true,
+                    "workload 3": true,
+                    "workload 4": true,
+                    "workload 5": true
                     },
                     "includeByName": {},
                     "indexByName": {},
                     "renameByName": {
-                    "Value #A": "CPU Usage",
-                    "Value #B": "CPU Requests",
+                    "Value #A": "CPU Usage (millicores)",
+                    "Value #B": "CPU Requests (millicores)",
                     "Value #C": "CPU Requests %",
-                    "Value #D": "CPU Limits",
+                    "Value #D": "CPU Limits (millicores)",
                     "Value #E": "CPU Limits %",
-                    "label_app_kubernetes_io_name": "App",
-                    "label_app_kubernetes_io_name 1": "App",
-                    "label_app_kubernetes_io_name 3": ""
+                    "workload": "App",
+                    "workload 1": "App",
+                    "workload 3": ""
                     }
                 }
                 }
@@ -1664,7 +1617,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum( node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"$namespace\"}* on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name) * 100",
+                "expr": "sum( node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"$namespace\"} * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload) * 1000",
                 "format": "table",
                 "hide": false,
                 "instant": true,
@@ -1676,7 +1629,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum( cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{namespace=\"$namespace\"} * on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name) * 1000",
+                "expr": "sum( cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{namespace=\"$namespace\"} * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload) * 1000",
                 "format": "table",
                 "instant": true,
                 "refId": "B"
@@ -1686,7 +1639,7 @@ data:
                     "type": "prometheus",
                     "uid": "prometheus"
                 },
-                "expr": "(sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"$namespace\"}* on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)/sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{namespace=\"$namespace\"} * on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name))*100",
+                "expr": "(sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"$namespace\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)/sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{namespace=\"$namespace\"} * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload))*100",
                 "format": "table",
                 "instant": true,
                 "refId": "C"
@@ -1696,7 +1649,7 @@ data:
                     "type": "prometheus",
                     "uid": "prometheus"
                 },
-                "expr": "sum( cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{namespace=\"$namespace\"} * on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name) * 1000",
+                "expr": "sum( cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{namespace=\"$namespace\"} * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload) * 1000",
                 "format": "table",
                 "instant": true,
                 "refId": "D"
@@ -1706,7 +1659,7 @@ data:
                     "type": "prometheus",
                     "uid": "prometheus"
                 },
-                "expr": "(sum( node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"$namespace\"}* on(namespace,pod)group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)/sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{namespace=\"$namespace\"}* on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name))*100",
+                "expr": "(sum( node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"$namespace\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)/sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{namespace=\"$namespace\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload))*100",
                 "format": "table",
                 "hide": false,
                 "instant": true,
@@ -1788,7 +1741,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "memory",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__data.fields.App}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__data.fields.App}"
                     }
                 ],
                 "unit": "bytes"
@@ -1812,7 +1765,7 @@ data:
                 {
                 "id": "joinByField",
                 "options": {
-                    "byField": "label_app_kubernetes_io_name",
+                    "byField": "workload",
                     "mode": "outer"
                 }
                 },
@@ -1838,7 +1791,7 @@ data:
                     "Value #C": 8,
                     "Value #D": 9,
                     "Value #E": 10,
-                    "label_app_kubernetes_io_name": 0
+                    "workload": 0
                     },
                     "renameByName": {
                     "Time 2": "",
@@ -1848,7 +1801,7 @@ data:
                     "Value #C": "Memory Requests %",
                     "Value #D": "Memory Limits",
                     "Value #E": "Memory Limits %",
-                    "label_app_kubernetes_io_name": "App"
+                    "workload": "App"
                     }
                 }
                 }
@@ -1861,7 +1814,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(container_memory_working_set_bytes{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod)group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)",
+                "expr": "sum(container_memory_working_set_bytes{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)",
                 "format": "table",
                 "hide": false,
                 "instant": true,
@@ -1873,7 +1826,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{ namespace=\"$namespace\"}* on(namespace,pod)group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)",
+                "expr": "sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{ namespace=\"$namespace\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)",
                 "format": "table",
                 "hide": false,
                 "instant": true,
@@ -1885,7 +1838,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "(sum(container_memory_working_set_bytes{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)/sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{ namespace=\"$namespace\"}* on(namespace,pod)group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name))*100",
+                "expr": "(sum(container_memory_working_set_bytes{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)/sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{ namespace=\"$namespace\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload))*100",
                 "format": "table",
                 "hide": false,
                 "instant": true,
@@ -1897,7 +1850,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{ namespace=\"$namespace\"}* on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)",
+                "expr": "sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{ namespace=\"$namespace\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)",
                 "format": "table",
                 "hide": false,
                 "instant": true,
@@ -1909,7 +1862,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "(sum(container_memory_working_set_bytes{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod) group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)/sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{ namespace=\"$namespace\"}* on(namespace,pod)group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name))*100",
+                "expr": "(sum(container_memory_working_set_bytes{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)/sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{ namespace=\"$namespace\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload))*100",
                 "format": "table",
                 "hide": false,
                 "instant": true,
@@ -1920,7 +1873,7 @@ data:
                     "type": "prometheus",
                     "uid": "prometheus"
                 },
-                "expr": "sum(container_memory_rss{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod)group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)",
+                "expr": "sum(container_memory_rss{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)",
                 "format": "table",
                 "hide": true,
                 "instant": true,
@@ -1931,7 +1884,7 @@ data:
                     "type": "prometheus",
                     "uid": "prometheus"
                 },
-                "expr": "sum(container_memory_cache{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod)group_left(label_app_kubernetes_io_name) kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)",
+                "expr": "sum(container_memory_cache{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)",
                 "format": "table",
                 "hide": true,
                 "instant": true,
@@ -1943,7 +1896,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(container_memory_swap{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\"}* on(namespace,pod)group_left(label_app_kubernetes_io_name) kube_pod_labels{ label_app_kubernetes_io_name!=''}) by (label_app_kubernetes_io_name)",
+                "expr": "sum(container_memory_swap{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\", container!=\"\", image!=\"\"}* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)",
                 "format": "table",
                 "hide": true,
                 "instant": true,
@@ -2036,7 +1989,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "CPU Throttle",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__field.labels.label_app_kubernetes_io_name}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
                     }
                 ],
                 "mappings": [],
@@ -2080,9 +2033,9 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "avg by (label_app_kubernetes_io_name) (\n  (\n    rate(container_cpu_cfs_throttled_periods_total{namespace=\"$namespace\", container!=\"\"}[$time_bucket])\n    /\n    rate(container_cpu_cfs_periods_total{namespace=\"$namespace\", container!=\"\"}[$time_bucket])\n  ) \n  * on(pod, namespace) group_left(label_app_kubernetes_io_name)\n  (\n    max by (pod, namespace, label_app_kubernetes_io_name) (\n      kube_pod_labels{namespace=\"$namespace\", label_app_kubernetes_io_name!=\"\"}\n    )\n  )\n) ",
+                "expr": "avg by (workload) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"$namespace\", container!=\"\"}[$time_bucket]) / rate(container_cpu_cfs_periods_total{namespace=\"$namespace\", container!=\"\"}[$time_bucket]) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
                 "instant": false,
-                "legendFormat": "{{`{{label_app_kubernetes_io_name}}`}}",
+                "legendFormat": "{{`{{workload}}`}}",
                 "range": true,
                 "refId": "A"
                 }
@@ -2137,7 +2090,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Memory Usage",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__field.labels.label_app_kubernetes_io_name}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
                     }
                 ],
                 "mappings": [],
@@ -2185,9 +2138,9 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(container_memory_working_set_bytes{namespace=\"$namespace\",container!=''} * on(pod) group_left(label_app_kubernetes_io_name) max by (pod, label_app_kubernetes_io_name) (kube_pod_labels{namespace=\"$namespace\", label_app_kubernetes_io_name!=''})) by (label_app_kubernetes_io_name)",
+                "expr": "sum(container_memory_working_set_bytes{namespace=\"$namespace\",container!=''} * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel)) by (workload)",
                 "instant": false,
-                "legendFormat": "{{`{{label_app_kubernetes_io_name}}`}}",
+                "legendFormat": "{{`{{workload}}`}}",
                 "range": true,
                 "refId": "A"
                 }
@@ -2239,6 +2192,7 @@ data:
                     }
                 },
                 "mappings": [],
+                "noValue": "None reported",
                 "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -2282,7 +2236,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(\n  increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\", container!=\"\"}[$time_bucket])\n  * on(pod)\n    group_left(label_app_kubernetes_io_name)\n    max by (pod, label_app_kubernetes_io_name) (\n      kube_pod_labels{namespace=\"$namespace\", label_app_kubernetes_io_name!=\"\"}\n    )\n) by (label_app_kubernetes_io_name) > 0",
+                "expr": "sum by (workload) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\"}[$time_bucket]) * on(namespace,pod,container) group_left() max by (namespace,pod,container) (kube_pod_container_status_last_terminated_reason{namespace=\"$namespace\",reason=\"OOMKilled\"}) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -2339,7 +2293,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Bandwith Utilization ",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__field.labels.label_app_kubernetes_io_name}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
                     }
                 ],
                 "mappings": [],
@@ -2387,7 +2341,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(irate(container_network_receive_bytes_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\"}[$__rate_interval])* on(pod) group_left(label_app_kubernetes_io_name)max by (pod, label_app_kubernetes_io_name) (kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}))   by (label_app_kubernetes_io_name)",
+                "expr": "sum(irate(container_network_receive_bytes_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\"}[$__rate_interval])* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))   by (workload)",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -2444,7 +2398,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Container Restarts",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__field.labels.label_app_kubernetes_io_name}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
                     }
                 ],
                 "mappings": [],
@@ -2491,7 +2445,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(\n  increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\", container!=\"\"}[5m])\n  * on(pod)\n    group_left(label_app_kubernetes_io_name)\n    max by (pod, label_app_kubernetes_io_name) (\n      kube_pod_labels{namespace=\"$namespace\", label_app_kubernetes_io_name!=\"\"}\n    )\n) by (label_app_kubernetes_io_name)",
+                "expr": "sum by (workload) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\", container!=\"\"}[5m]) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -2547,8 +2501,8 @@ data:
                 "links": [
                     {
                     "targetBlank": true,
-                    "title": "Bytes Dropped",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__field.labels.label_app_kubernetes_io_name}"
+                    "title": "Packets Dropped",
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
                     }
                 ],
                 "mappings": [],
@@ -2564,7 +2518,8 @@ data:
                         "value": 80
                     }
                     ]
-                }
+                },
+                "unit": "pps"
                 },
                 "overrides": []
             },
@@ -2595,7 +2550,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(irate(container_network_transmit_packets_dropped_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\"}[$__rate_interval])* on(pod) group_left(label_app_kubernetes_io_name)max by (pod, label_app_kubernetes_io_name) (kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}))   by (label_app_kubernetes_io_name)",
+                "expr": "sum(irate(container_network_transmit_packets_dropped_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\"}[$__rate_interval])* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))   by (workload)",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -2652,7 +2607,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Transmitted Bytes",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__field.labels.label_app_kubernetes_io_name}"
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
                     }
                 ],
                 "mappings": [],
@@ -2700,7 +2655,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(irate(container_network_transmit_bytes_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\"}[$__rate_interval])* on(pod) group_left(label_app_kubernetes_io_name)max by (pod, label_app_kubernetes_io_name) (kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}))   by (label_app_kubernetes_io_name)",
+                "expr": "sum(irate(container_network_transmit_bytes_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\"}[$__rate_interval])* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))   by (workload)",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -2756,8 +2711,8 @@ data:
                 "links": [
                     {
                     "targetBlank": true,
-                    "title": "Bytes Dropped",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-cluster=test&${namespace:queryparam}&var-workload=${__field.labels.label_app_kubernetes_io_name}"
+                    "title": "Packets Dropped",
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}"
                     }
                 ],
                 "mappings": [],
@@ -2773,7 +2728,8 @@ data:
                         "value": 80
                     }
                     ]
-                }
+                },
+                "unit": "pps"
                 },
                 "overrides": []
             },
@@ -2804,7 +2760,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum(irate(container_network_receive_packets_dropped_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\"}[$__rate_interval])* on(pod) group_left(label_app_kubernetes_io_name)max by (pod, label_app_kubernetes_io_name) (kube_pod_labels{namespace=\"$namespace\" ,label_app_kubernetes_io_name!=''}))   by (label_app_kubernetes_io_name)",
+                "expr": "sum(irate(container_network_receive_packets_dropped_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=\"$namespace\"}[$__rate_interval])* on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))   by (workload)",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -2874,7 +2830,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All"
                     }
                 ],
                 "mappings": [],
@@ -2921,7 +2877,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "round(avg_over_time((sum by (service_name) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),1)",
+                "expr": "round(avg_over_time((sum by (service_name) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -2978,7 +2934,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s"
                     }
                 ],
                 "mappings": [],
@@ -3025,7 +2981,7 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum by (http_status_code) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", http_status_code=~\"5..\"}[$time_bucket]))",
+                "expr": "sum by (http_response_status_code) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\", http_response_status_code=~\"5..\"}[$time_bucket]))",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -3033,6 +2989,7 @@ data:
                 }
             ],
             "title": "Errors ",
+            "description": "Requests per second that an app answered with status 500 or higher, for all apps together. Not found and other 4xx answers do not count.",
             "type": "timeseries"
             },
             {
@@ -3049,7 +3006,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service}&var-route=All"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__data.fields.service_name}&var-route=All"
                     }
                 ],
                 "mappings": [],
@@ -3109,21 +3066,22 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sort(sum(span_metrics_duration_milliseconds_sum{span_kind=\"SPAN_KIND_SERVER\", http_status_code!=\"\"} / span_metrics_duration_milliseconds_sum{span_kind=\"SPAN_KIND_SERVER\", http_status_code!=\"\"}) by (service_name))",
-                "instant": false,
-                "legendFormat": "{{`{{service}}`}}",
-                "range": true,
+                "expr": "sum by (service_name)(rate(span_metrics_duration_milliseconds_sum{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\"}[10m])) / (sum by (service_name)(rate(span_metrics_duration_milliseconds_count{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\"}[10m])) > 0)",
+                "instant": true,
+                "legendFormat": "{{`{{service_name}}`}}",
+                "range": false,
                 "refId": "A"
                 }
             ],
             "title": "Average Latency",
+            "description": "Average time an app took to answer a request, over the last 10 minutes of the selected time.",
             "transformations": [
                 {
                 "id": "reduce",
                 "options": {
                     "labelsToFields": true,
                     "reducers": [
-                    "logmin"
+                    "lastNotNull"
                     ]
                 }
                 },
@@ -3145,7 +3103,7 @@ data:
                     "sort": [
                     {
                         "desc": true,
-                        "field": "Min (above zero)"
+                        "field": "Last *"
                     }
                     ]
                 }
@@ -3296,7 +3254,7 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "https://grafana.{{ .Values.captain_domain }}/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All"
                     }
                 ],
                 "mappings": [],
@@ -3343,9 +3301,9 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "round(avg_over_time((sum by (http_status_code,service_name) (rate(span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),1)",
+                "expr": "round(avg_over_time((sum by (http_response_status_code,service_name) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
                 "instant": false,
-                "legendFormat": "[{{`{{http_status_code}}`}}] {{`{{service_name}}`}}",
+                "legendFormat": "[{{`{{http_response_status_code}}`}}] {{`{{service_name}}`}}",
                 "range": true,
                 "refId": "A"
                 }
@@ -3414,30 +3372,10 @@ data:
                     "type": "tempo",
                     "uid": "de7lydl3hl9fkd"
                 },
-                "filters": [
-                    {
-                    "id": "965f7c02",
-                    "operator": "=",
-                    "scope": "span"
-                    },
-                    {
-                    "id": "min-duration",
-                    "operator": ">",
-                    "tag": "duration",
-                    "value": "1",
-                    "valueType": "duration"
-                    },
-                    {
-                    "id": "status",
-                    "operator": "=",
-                    "scope": "intrinsic",
-                    "tag": "status",
-                    "value": "error",
-                    "valueType": "keyword"
-                    }
-                ],
+                "filters": [],
                 "limit": 20,
-                "queryType": "traceqlSearch",
+                "query": "{(resource.service.namespace=\"$namespace\" || resource.service.namespace=nil) && status=error}",
+                "queryType": "traceql",
                 "refId": "A",
                 "tableType": "traces"
                 }
@@ -3511,22 +3449,10 @@ data:
                     "type": "tempo",
                     "uid": "de7lydl3hl9fkd"
                 },
-                "filters": [
-                    {
-                    "id": "4a9e5eb9",
-                    "operator": "=",
-                    "scope": "span"
-                    },
-                    {
-                    "id": "min-duration",
-                    "operator": ">",
-                    "tag": "duration",
-                    "value": "1",
-                    "valueType": "duration"
-                    }
-                ],
+                "filters": [],
                 "limit": 20,
-                "queryType": "traceqlSearch",
+                "query": "{(resource.service.namespace=\"$namespace\" || resource.service.namespace=nil)}",
+                "queryType": "traceql",
                 "refId": "A",
                 "tableType": "traces"
                 }
@@ -3542,21 +3468,12 @@ data:
         "templating": {
             "list": [
             {
-                "current": {
-                "text": "nonprod",
-                "value": "nonprod"
-                },
+                "hide": 2,
                 "label": "Namespace",
                 "name": "namespace",
-                "options": [
-                {
-                    "selected": true,
-                    "text": "nonprod",
-                    "value": "nonprod"
-                }
-                ],
-                "query": "nonprod",
-                "type": "custom"
+                "query": "{{ splitList "." .Values.captain_domain | first }}",
+                "skipUrlSync": true,
+                "type": "constant"
             },
             {
                 "current": {
@@ -3595,7 +3512,7 @@ data:
             ]
         },
         "time": {
-            "from": "now-5m",
+            "from": "now-30m",
             "to": "now"
         },
         "timepicker": {},
