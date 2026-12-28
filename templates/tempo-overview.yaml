@@ -85,6 +85,18 @@ data:
                   ]
                 },
                 "unit": "suffix: /s",
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no data",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ],
                 "decimals": 1
               },
               "overrides": []
@@ -112,7 +124,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(rate(tempo_receiver_accepted_spans{namespace=\"$namespace\"}[$__rate_interval])) or vector(0)",
+                "expr": "(sum(rate(tempo_receiver_accepted_spans{namespace=\"$namespace\"}[$__rate_interval])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})) and on() 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
@@ -133,7 +145,7 @@ data:
               "type": "prometheus",
               "uid": "$ds"
             },
-            "description": "In the selected time range. Refused spans go back to the collector, which retries them if the error is temporary.",
+            "description": "In the last 15 minutes. Refused spans go back to the collector, which retries them if the error is temporary.",
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -148,11 +160,23 @@ data:
                     },
                     {
                       "color": "red",
-                      "value": 1
+                      "value": 0.5
                     }
                   ]
                 },
                 "unit": "short",
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no data",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ],
                 "decimals": 0
               },
               "overrides": []
@@ -180,7 +204,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_receiver_refused_spans{namespace=\"$namespace\"}[$__range]) - (tempo_receiver_refused_spans{namespace=\"$namespace\"} offset $__range or max_over_time(tempo_receiver_refused_spans{namespace=\"$namespace\"}[$__range]) * 0), 0)) or vector(0)",
+                "expr": "(sum(increase(tempo_receiver_refused_spans{namespace=\"$namespace\"}[15m]) + (min_over_time(tempo_receiver_refused_spans{namespace=\"$namespace\"}[15m]) unless present_over_time(tempo_receiver_refused_spans{namespace=\"$namespace\"}[1h] offset 15m) or increase(tempo_receiver_refused_spans{namespace=\"$namespace\"}[15m]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})) and on() 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
@@ -201,7 +225,7 @@ data:
               "type": "prometheus",
               "uid": "$ds"
             },
-            "description": "Unread records divided by the write rate of the last 15 minutes. The block-builder reads in cycles of 5 minutes, so up to about 5 minutes is normal. A reader that is down reports no lag: see \"Pods not ready\".",
+            "description": "How far the slowest reader is behind on its worst partition, estimated from the write rate of the last 15 minutes. Up to about 7 minutes is normal, because the block-builder reads in cycles of 5 minutes. \"No data\": a block-builder, live-store or metrics-generator reports no lag for a partition, so it is probably down.",
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -225,7 +249,18 @@ data:
                   ]
                 },
                 "unit": "s",
-                "noValue": "No lag reported",
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no data",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ],
                 "decimals": 0
               },
               "overrides": []
@@ -253,7 +288,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "max(sum by (container) (max by (container, partition) (tempo_ingest_group_partition_lag{namespace=\"$namespace\"}))) / clamp_min(sum(rate(tempo_distributor_produce_records_total{namespace=\"$namespace\"}[15m])), 0.01)",
+                "expr": "max(tempo_ingest_group_partition_lag{namespace=\"$namespace\", container=~\"block-builder|live-store|metrics-generator\"}) * count(count by (partition) (tempo_ingest_group_partition_lag{namespace=\"$namespace\", container=~\"block-builder|live-store|metrics-generator\"})) / clamp_min(sum(rate(tempo_distributor_produce_records_total{namespace=\"$namespace\"}[15m])), 0.01) and on() (count(count by (container, partition) (tempo_ingest_group_partition_lag{namespace=\"$namespace\", container=~\"block-builder|live-store|metrics-generator\"})) == 3 * count(count by (partition) (tempo_ingest_group_partition_lag{namespace=\"$namespace\", container=~\"block-builder|live-store|metrics-generator\"})))",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
@@ -294,6 +329,18 @@ data:
                   ]
                 },
                 "unit": "short",
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no data",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ],
                 "decimals": 0
               },
               "overrides": []
@@ -321,7 +368,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(increase(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[15m])) or vector(0)",
+                "expr": "(sum(increase(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[15m]) + (min_over_time(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[15m]) unless present_over_time(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[1h] offset 15m) or increase(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[15m]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"block-builder\"})) and on() 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"block-builder\"})",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
@@ -342,7 +389,7 @@ data:
               "type": "prometheus",
               "uid": "$ds"
             },
-            "description": "Tempo, its Kafka broker, memcached and gateway.",
+            "description": "Wanted minus running replicas of Tempo, its Kafka broker, memcached and gateway. A Tempo pod that Prometheus cannot scrape counts as not ready. Without kube-state-metrics the broker, memcached and gateway count too.",
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -357,12 +404,23 @@ data:
                     },
                     {
                       "color": "red",
-                      "value": 1
+                      "value": 0.5
                     }
                   ]
                 },
                 "unit": "short",
-                "noValue": "No data",
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no data",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ],
                 "decimals": 0
               },
               "overrides": []
@@ -390,7 +448,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(label_replace(sum by (deployment) (kube_deployment_spec_replicas{namespace=\"$namespace\", deployment=~\".*tempo.*\"}) - sum by (deployment) (kube_deployment_status_replicas_available{namespace=\"$namespace\", deployment=~\".*tempo.*\"}), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(sum by (statefulset) (kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo.*\"}) - sum by (statefulset) (kube_statefulset_status_replicas_ready{namespace=\"$namespace\", statefulset=~\".*tempo.*\"}), \"workload\", \"$1\", \"statefulset\", \"(.*)\"))",
+                "expr": "sum(clamp_min(max by (workload) (label_replace(max by (deployment) (last_over_time(kube_deployment_spec_replicas{namespace=\"$namespace\", deployment=~\".*tempo-.*\"}[1h])), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(max by (statefulset) (last_over_time(kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo-.*\"}[1h])), \"workload\", \"$1\", \"statefulset\", \"(.*)\")) - (max by (workload) (label_replace(max by (deployment) (kube_deployment_status_replicas_available{namespace=\"$namespace\", deployment=~\".*tempo-.*\"}), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(max by (statefulset) (kube_statefulset_status_replicas_ready{namespace=\"$namespace\", statefulset=~\".*tempo-.*\"}), \"workload\", \"$1\", \"statefulset\", \"(.*)\")) < sum by (workload) (label_replace(up{namespace=\"$namespace\", service=~\".*tempo-.*\"}, \"workload\", \"$1\", \"service\", \"(.*)\")) or sum by (workload) (label_replace(up{namespace=\"$namespace\", service=~\".*tempo-.*\"}, \"workload\", \"$1\", \"service\", \"(.*)\")) or max by (workload) (label_replace(max by (deployment) (kube_deployment_status_replicas_available{namespace=\"$namespace\", deployment=~\".*tempo-(kafka|memcached|gateway)\"}), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(max by (statefulset) (kube_statefulset_status_replicas_ready{namespace=\"$namespace\", statefulset=~\".*tempo-(kafka|memcached|gateway)\"}), \"workload\", \"$1\", \"statefulset\", \"(.*)\")) or max by (workload) (label_replace(max by (deployment) (last_over_time(kube_deployment_spec_replicas{namespace=\"$namespace\", deployment=~\".*tempo-.*\"}[1h])), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(max by (statefulset) (last_over_time(kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo-.*\"}[1h])), \"workload\", \"$1\", \"statefulset\", \"(.*)\")) * 0), 0))",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
@@ -411,7 +469,7 @@ data:
               "type": "prometheus",
               "uid": "$ds"
             },
-            "description": "In the selected time range. Invalid queries count too if Grafana streams the result.",
+            "description": "In the last 15 minutes. Invalid queries count too if Grafana streams the result.",
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -426,11 +484,23 @@ data:
                     },
                     {
                       "color": "red",
-                      "value": 1
+                      "value": 0.5
                     }
                   ]
                 },
                 "unit": "short",
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no data",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ],
                 "decimals": 0
               },
               "overrides": []
@@ -458,7 +528,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\", status_code=~\"5..|error\"}[$__range]) - (tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\", status_code=~\"5..|error\"} offset $__range or max_over_time(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\", status_code=~\"5..|error\"}[$__range]) * 0), 0)) or vector(0)",
+                "expr": "(sum(increase(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\", status_code=~\"5..|error\"}[15m]) + (min_over_time(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\", status_code=~\"5..|error\"}[15m]) unless present_over_time(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\", status_code=~\"5..|error\"}[1h] offset 15m) or increase(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\", status_code=~\"5..|error\"}[15m]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"query-frontend\"})) and on() 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"query-frontend\"})",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
@@ -479,7 +549,7 @@ data:
               "type": "prometheus",
               "uid": "$ds"
             },
-            "description": "Over the selected time range.",
+            "description": "Over the selected time range. Grey: nobody searched.",
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -503,7 +573,18 @@ data:
                   ]
                 },
                 "unit": "s",
-                "noValue": "No searches"
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no searches",
+                        "color": "#6E7681"
+                      }
+                    }
+                  }
+                ]
               },
               "overrides": []
             },
@@ -571,6 +652,18 @@ data:
                   ]
                 },
                 "unit": "short",
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no data",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ],
                 "decimals": 0
               },
               "overrides": []
@@ -598,7 +691,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\"}[3h]) - (tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\"} offset 3h or max_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\"}[3h]) * 0), 0)) or vector(0)",
+                "expr": "(sum(increase(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\"}[3h]) + (min_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\"}[3h]) unless present_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\"}[1h] offset 3h) or increase(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\"}[3h]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-scheduler\"})) and on() 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-scheduler\"})",
                 "legendFormat": "",
                 "range": false,
                 "refId": "A",
@@ -643,7 +736,18 @@ data:
                   ]
                 },
                 "unit": "percentunit",
-                "noValue": "No data",
+                "mappings": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "no data",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ],
                 "decimals": 1
               },
               "overrides": []
@@ -744,7 +848,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(rate(tempo_receiver_accepted_spans{namespace=\"$namespace\"}[$__rate_interval])) or vector(0)",
+                "expr": "sum(rate(tempo_receiver_accepted_spans{namespace=\"$namespace\"}[$__rate_interval])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})",
                 "legendFormat": "accepted",
                 "range": true,
                 "refId": "A"
@@ -805,7 +909,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_receiver_refused_spans{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_receiver_refused_spans{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_receiver_refused_spans{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempo_receiver_refused_spans{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_receiver_refused_spans{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_receiver_refused_spans{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_receiver_refused_spans{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})",
                 "legendFormat": "refused",
                 "range": true,
                 "refId": "A"
@@ -816,7 +920,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum by (reason) (clamp_min(max_over_time(tempo_discarded_spans_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_discarded_spans_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_discarded_spans_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or on() label_replace(vector(0), \"reason\", \"dropped\", \"\", \"\")",
+                "expr": "sum by (reason) (increase(tempo_discarded_spans_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_discarded_spans_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_discarded_spans_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_discarded_spans_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or on() label_replace(0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"}), \"reason\", \"dropped\", \"\", \"\")",
                 "legendFormat": "{{`{{reason}}`}}",
                 "range": true,
                 "refId": "B"
@@ -878,7 +982,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_distributor_produce_failures_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_distributor_produce_failures_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_distributor_produce_failures_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempo_distributor_produce_failures_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_distributor_produce_failures_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_distributor_produce_failures_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_distributor_produce_failures_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})",
                 "legendFormat": "failed writes",
                 "range": true,
                 "refId": "A"
@@ -889,7 +993,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_block_builder_fetch_errors_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_block_builder_fetch_errors_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_block_builder_fetch_errors_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempo_block_builder_fetch_errors_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_block_builder_fetch_errors_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_block_builder_fetch_errors_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_block_builder_fetch_errors_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"block-builder\"})",
                 "legendFormat": "failed reads",
                 "range": true,
                 "refId": "B"
@@ -900,7 +1004,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_live_store_records_dropped_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_live_store_records_dropped_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_live_store_records_dropped_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempo_live_store_records_dropped_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_live_store_records_dropped_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_live_store_records_dropped_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_live_store_records_dropped_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"live-store\"})",
                 "legendFormat": "dropped by live-store",
                 "range": true,
                 "refId": "C"
@@ -960,7 +1064,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(rate(tempo_distributor_produce_records_total{namespace=\"$namespace\"}[15m])) or vector(0)",
+                "expr": "sum(rate(tempo_distributor_produce_records_total{namespace=\"$namespace\"}[15m])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"distributor\"})",
                 "legendFormat": "written",
                 "range": true,
                 "refId": "A"
@@ -1176,7 +1280,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(increase(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[15m])) or vector(0)",
+                "expr": "sum(increase(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[15m]) + (min_over_time(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[15m]) unless present_over_time(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[1h] offset 15m) or increase(tempo_block_builder_flushed_blocks{namespace=\"$namespace\"}[15m]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"block-builder\"})",
                 "legendFormat": "blocks",
                 "range": true,
                 "refId": "A"
@@ -1298,7 +1402,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum by (operation, status_code) (clamp_min(max_over_time(tempodb_backend_request_duration_seconds_count{namespace=\"$namespace\", status_code!~\"2..|3..|404\"}[$__rate_interval]) - (tempodb_backend_request_duration_seconds_count{namespace=\"$namespace\", status_code!~\"2..|3..|404\"} offset $__rate_interval or max_over_time(tempodb_backend_request_duration_seconds_count{namespace=\"$namespace\", status_code!~\"2..|3..|404\"}[$__rate_interval]) * 0), 0)) or on() label_replace(vector(0), \"operation\", \"S3 errors\", \"\", \"\")",
+                "expr": "sum by (operation, status_code) (increase(tempodb_backend_request_duration_seconds_count{namespace=\"$namespace\", status_code!~\"2..|3..|404\"}[$__rate_interval]) + (min_over_time(tempodb_backend_request_duration_seconds_count{namespace=\"$namespace\", status_code!~\"2..|3..|404\"}[$__rate_interval]) unless present_over_time(tempodb_backend_request_duration_seconds_count{namespace=\"$namespace\", status_code!~\"2..|3..|404\"}[1h] offset $__rate_interval) or increase(tempodb_backend_request_duration_seconds_count{namespace=\"$namespace\", status_code!~\"2..|3..|404\"}[$__rate_interval]) * 0)) or on() label_replace(0 * sum(tempo_build_info{namespace=\"$namespace\"}), \"operation\", \"S3 errors\", \"\", \"\")",
                 "legendFormat": "{{`{{operation}}`}} {{`{{status_code}}`}}",
                 "range": true,
                 "refId": "A"
@@ -1309,7 +1413,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "(sum(clamp_min(max_over_time(tempo_live_store_local_failed_flushes_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_live_store_local_failed_flushes_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_live_store_local_failed_flushes_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)) + (sum(clamp_min(max_over_time(tempo_live_store_failed_completions_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_live_store_failed_completions_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_live_store_failed_completions_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0))",
+                "expr": "(sum(increase(tempo_live_store_local_failed_flushes_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_live_store_local_failed_flushes_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_live_store_local_failed_flushes_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_live_store_local_failed_flushes_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"live-store\"})) + (sum(increase(tempo_live_store_failed_completions_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_live_store_failed_completions_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_live_store_failed_completions_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_live_store_failed_completions_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"live-store\"}))",
                 "legendFormat": "live-store",
                 "range": true,
                 "refId": "B"
@@ -1509,7 +1613,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum by (status_code) (clamp_min(max_over_time(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\"}[$__rate_interval]) - (tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\"} offset $__rate_interval or max_over_time(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\"}[$__rate_interval]) * 0), 0)) or on() label_replace(vector(0), \"status_code\", \"no queries\", \"\", \"\")",
+                "expr": "sum by (status_code) (increase(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\"}[$__rate_interval]) + (min_over_time(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\"}[$__rate_interval]) unless present_over_time(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\"}[1h] offset $__rate_interval) or increase(tempo_request_duration_seconds_count{namespace=\"$namespace\", container=\"query-frontend\", route=~\"api_.*|/tempopb.StreamingQuerier/.*\", route!=\"api_echo\"}[$__rate_interval]) * 0)) or on() label_replace(0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"query-frontend\"}), \"status_code\", \"no queries\", \"\", \"\")",
                 "legendFormat": "{{`{{status_code}}`}}",
                 "range": true,
                 "refId": "A"
@@ -1846,7 +1950,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_COMPACTION\"}[2h]) - (tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_COMPACTION\"} offset 2h or max_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_COMPACTION\"}[2h]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_COMPACTION\"}[2h]) + (min_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_COMPACTION\"}[2h]) unless present_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_COMPACTION\"}[1h] offset 2h) or increase(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_COMPACTION\"}[2h]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-scheduler\"})",
                 "legendFormat": "compaction",
                 "range": true,
                 "refId": "A"
@@ -1857,7 +1961,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_RETENTION\"}[2h]) - (tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_RETENTION\"} offset 2h or max_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_RETENTION\"}[2h]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_RETENTION\"}[2h]) + (min_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_RETENTION\"}[2h]) unless present_over_time(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_RETENTION\"}[1h] offset 2h) or increase(tempo_backend_scheduler_jobs_completed_total{namespace=\"$namespace\", job_type=\"JOB_TYPE_RETENTION\"}[2h]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-scheduler\"})",
                 "legendFormat": "retention",
                 "range": true,
                 "refId": "B"
@@ -1919,7 +2023,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempodb_compaction_blocks_total{namespace=\"$namespace\"}[1h]) - (tempodb_compaction_blocks_total{namespace=\"$namespace\"} offset 1h or max_over_time(tempodb_compaction_blocks_total{namespace=\"$namespace\"}[1h]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempodb_compaction_blocks_total{namespace=\"$namespace\"}[1h]) + (min_over_time(tempodb_compaction_blocks_total{namespace=\"$namespace\"}[1h]) unless present_over_time(tempodb_compaction_blocks_total{namespace=\"$namespace\"}[1h] offset 1h) or increase(tempodb_compaction_blocks_total{namespace=\"$namespace\"}[1h]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-worker\"})",
                 "legendFormat": "compacted",
                 "range": true,
                 "refId": "A"
@@ -1930,7 +2034,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(increase(tempodb_retention_marked_for_deletion_total{namespace=\"$namespace\"}[1h])) or vector(0)",
+                "expr": "sum(increase(tempodb_retention_marked_for_deletion_total{namespace=\"$namespace\"}[1h])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-worker\"})",
                 "legendFormat": "marked (expired)",
                 "range": true,
                 "refId": "B"
@@ -1941,7 +2045,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(increase(tempodb_retention_deleted_total{namespace=\"$namespace\"}[1h])) or vector(0)",
+                "expr": "sum(increase(tempodb_retention_deleted_total{namespace=\"$namespace\"}[1h])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-worker\"})",
                 "legendFormat": "deleted",
                 "range": true,
                 "refId": "C"
@@ -2003,7 +2107,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_backend_scheduler_jobs_failed_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_backend_scheduler_jobs_failed_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_backend_scheduler_jobs_failed_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempo_backend_scheduler_jobs_failed_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_backend_scheduler_jobs_failed_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_backend_scheduler_jobs_failed_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_backend_scheduler_jobs_failed_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-scheduler\"})",
                 "legendFormat": "failed jobs",
                 "range": true,
                 "refId": "A"
@@ -2014,7 +2118,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(increase(tempodb_retention_errors_total{namespace=\"$namespace\"}[$__rate_interval])) or vector(0)",
+                "expr": "sum(increase(tempodb_retention_errors_total{namespace=\"$namespace\"}[$__rate_interval])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"backend-worker\"})",
                 "legendFormat": "retention",
                 "range": true,
                 "refId": "B"
@@ -2025,7 +2129,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempodb_blocklist_poll_errors_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempodb_blocklist_poll_errors_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempodb_blocklist_poll_errors_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempodb_blocklist_poll_errors_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempodb_blocklist_poll_errors_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempodb_blocklist_poll_errors_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempodb_blocklist_poll_errors_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\"})",
                 "legendFormat": "block list",
                 "range": true,
                 "refId": "C"
@@ -2036,7 +2140,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempodb_blocklist_tenant_index_errors_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempodb_blocklist_tenant_index_errors_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempodb_blocklist_tenant_index_errors_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempodb_blocklist_tenant_index_errors_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempodb_blocklist_tenant_index_errors_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempodb_blocklist_tenant_index_errors_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempodb_blocklist_tenant_index_errors_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\"})",
                 "legendFormat": "block list index",
                 "range": true,
                 "refId": "D"
@@ -2109,7 +2213,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(rate(tempo_metrics_generator_spans_received_total{namespace=\"$namespace\"}[$__rate_interval])) or vector(0)",
+                "expr": "sum(rate(tempo_metrics_generator_spans_received_total{namespace=\"$namespace\"}[$__rate_interval])) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"metrics-generator\"})",
                 "legendFormat": "received",
                 "range": true,
                 "refId": "A"
@@ -2242,7 +2346,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(tempo_metrics_generator_registry_series_limited_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_metrics_generator_registry_series_limited_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_metrics_generator_registry_series_limited_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(tempo_metrics_generator_registry_series_limited_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_metrics_generator_registry_series_limited_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_metrics_generator_registry_series_limited_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_metrics_generator_registry_series_limited_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"metrics-generator\"})",
                 "legendFormat": "series over limit",
                 "range": true,
                 "refId": "A"
@@ -2253,7 +2357,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "(sum(clamp_min(max_over_time(tempo_metrics_generator_processor_service_graphs_dropped_spans{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_metrics_generator_processor_service_graphs_dropped_spans{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_metrics_generator_processor_service_graphs_dropped_spans{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0)) + (sum(clamp_min(max_over_time(tempo_metrics_generator_processor_service_graphs_dropped_edges_total{namespace=\"$namespace\"}[$__rate_interval]) - (tempo_metrics_generator_processor_service_graphs_dropped_edges_total{namespace=\"$namespace\"} offset $__rate_interval or max_over_time(tempo_metrics_generator_processor_service_graphs_dropped_edges_total{namespace=\"$namespace\"}[$__rate_interval]) * 0), 0)) or vector(0))",
+                "expr": "(sum(increase(tempo_metrics_generator_processor_service_graphs_dropped_spans{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_metrics_generator_processor_service_graphs_dropped_spans{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_metrics_generator_processor_service_graphs_dropped_spans{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_metrics_generator_processor_service_graphs_dropped_spans{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"metrics-generator\"})) + (sum(increase(tempo_metrics_generator_processor_service_graphs_dropped_edges_total{namespace=\"$namespace\"}[$__rate_interval]) + (min_over_time(tempo_metrics_generator_processor_service_graphs_dropped_edges_total{namespace=\"$namespace\"}[$__rate_interval]) unless present_over_time(tempo_metrics_generator_processor_service_graphs_dropped_edges_total{namespace=\"$namespace\"}[1h] offset $__rate_interval) or increase(tempo_metrics_generator_processor_service_graphs_dropped_edges_total{namespace=\"$namespace\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"metrics-generator\"}))",
                 "legendFormat": "spans or edges dropped",
                 "range": true,
                 "refId": "B"
@@ -2264,7 +2368,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(prometheus_remote_storage_samples_failed_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) - (prometheus_remote_storage_samples_failed_total{namespace=\"$namespace\", container=\"metrics-generator\"} offset $__rate_interval or max_over_time(prometheus_remote_storage_samples_failed_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(prometheus_remote_storage_samples_failed_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) + (min_over_time(prometheus_remote_storage_samples_failed_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) unless present_over_time(prometheus_remote_storage_samples_failed_total{namespace=\"$namespace\", container=\"metrics-generator\"}[1h] offset $__rate_interval) or increase(prometheus_remote_storage_samples_failed_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"metrics-generator\"})",
                 "legendFormat": "remote write failed",
                 "range": true,
                 "refId": "C"
@@ -2275,7 +2379,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum(clamp_min(max_over_time(prometheus_remote_storage_samples_retried_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) - (prometheus_remote_storage_samples_retried_total{namespace=\"$namespace\", container=\"metrics-generator\"} offset $__rate_interval or max_over_time(prometheus_remote_storage_samples_retried_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) * 0), 0)) or vector(0)",
+                "expr": "sum(increase(prometheus_remote_storage_samples_retried_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) + (min_over_time(prometheus_remote_storage_samples_retried_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) unless present_over_time(prometheus_remote_storage_samples_retried_total{namespace=\"$namespace\", container=\"metrics-generator\"}[1h] offset $__rate_interval) or increase(prometheus_remote_storage_samples_retried_total{namespace=\"$namespace\", container=\"metrics-generator\"}[$__rate_interval]) * 0)) or 0 * sum(tempo_build_info{namespace=\"$namespace\", container=\"metrics-generator\"})",
                 "legendFormat": "remote write retried",
                 "range": true,
                 "refId": "D"
@@ -2351,7 +2455,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "label_replace(sum by (deployment) (kube_deployment_spec_replicas{namespace=\"$namespace\", deployment=~\".*tempo.*\"}) - sum by (deployment) (kube_deployment_status_replicas_available{namespace=\"$namespace\", deployment=~\".*tempo.*\"}), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(sum by (statefulset) (kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo.*\"}) - sum by (statefulset) (kube_statefulset_status_replicas_ready{namespace=\"$namespace\", statefulset=~\".*tempo.*\"}), \"workload\", \"$1\", \"statefulset\", \"(.*)\")",
+                "expr": "clamp_min(max by (workload) (label_replace(max by (deployment) (last_over_time(kube_deployment_spec_replicas{namespace=\"$namespace\", deployment=~\".*tempo-.*\"}[1h])), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(max by (statefulset) (last_over_time(kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo-.*\"}[1h])), \"workload\", \"$1\", \"statefulset\", \"(.*)\")) - (max by (workload) (label_replace(max by (deployment) (kube_deployment_status_replicas_available{namespace=\"$namespace\", deployment=~\".*tempo-.*\"}), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(max by (statefulset) (kube_statefulset_status_replicas_ready{namespace=\"$namespace\", statefulset=~\".*tempo-.*\"}), \"workload\", \"$1\", \"statefulset\", \"(.*)\")) < sum by (workload) (label_replace(up{namespace=\"$namespace\", service=~\".*tempo-.*\"}, \"workload\", \"$1\", \"service\", \"(.*)\")) or sum by (workload) (label_replace(up{namespace=\"$namespace\", service=~\".*tempo-.*\"}, \"workload\", \"$1\", \"service\", \"(.*)\")) or max by (workload) (label_replace(max by (deployment) (kube_deployment_status_replicas_available{namespace=\"$namespace\", deployment=~\".*tempo-(kafka|memcached|gateway)\"}), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(max by (statefulset) (kube_statefulset_status_replicas_ready{namespace=\"$namespace\", statefulset=~\".*tempo-(kafka|memcached|gateway)\"}), \"workload\", \"$1\", \"statefulset\", \"(.*)\")) or max by (workload) (label_replace(max by (deployment) (last_over_time(kube_deployment_spec_replicas{namespace=\"$namespace\", deployment=~\".*tempo-.*\"}[1h])), \"workload\", \"$1\", \"deployment\", \"(.*)\") or label_replace(max by (statefulset) (last_over_time(kube_statefulset_replicas{namespace=\"$namespace\", statefulset=~\".*tempo-.*\"}[1h])), \"workload\", \"$1\", \"statefulset\", \"(.*)\")) * 0), 0)",
                 "legendFormat": "{{`{{workload}}`}}",
                 "range": true,
                 "refId": "A"
@@ -2359,6 +2463,7 @@ data:
             ],
             "title": "Pods not ready",
             "type": "timeseries",
+            "description": "A Tempo pod that Prometheus cannot scrape counts too.",
             "gridPos": {
               "h": 7,
               "w": 6,
@@ -2412,7 +2517,7 @@ data:
                   "uid": "$ds"
                 },
                 "editorMode": "code",
-                "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\", pod=~\".*tempo-.*\"}[$__rate_interval])) > 0 or on() label_replace(vector(0), \"pod\", \"restarts\", \"\", \"\")",
+                "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\", pod=~\".*tempo-.*\"}[$__rate_interval])) > 0 or on() label_replace(0 * sum(kube_pod_container_status_restarts_total{namespace=\"$namespace\", pod=~\".*tempo-.*\"}), \"pod\", \"restarts\", \"\", \"\")",
                 "legendFormat": "{{`{{pod}}`}}",
                 "range": true,
                 "refId": "A"
