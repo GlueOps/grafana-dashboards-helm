@@ -1102,21 +1102,13 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "App"
-                },
-                "properties": [
-                  {
-                    "id": "custom.minWidth",
-                    "value": 180
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Req/s"
                 },
                 "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 100
+                  },
                   {
                     "id": "unit",
                     "value": "reqps"
@@ -1133,6 +1125,10 @@ data:
                   "options": "Errors"
                 },
                 "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  },
                   {
                     "id": "unit",
                     "value": "percentunit"
@@ -1175,6 +1171,10 @@ data:
                   "options": "Average time"
                 },
                 "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 115
+                  },
                   {
                     "id": "unit",
                     "value": "s"
@@ -1308,21 +1308,13 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "App"
-                },
-                "properties": [
-                  {
-                    "id": "custom.minWidth",
-                    "value": 180
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Req/s"
                 },
                 "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 100
+                  },
                   {
                     "id": "unit",
                     "value": "reqps"
@@ -1339,6 +1331,10 @@ data:
                   "options": "Errors"
                 },
                 "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  },
                   {
                     "id": "unit",
                     "value": "percentunit"
@@ -1381,6 +1377,10 @@ data:
                   "options": "Average time"
                 },
                 "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 115
+                  },
                   {
                     "id": "unit",
                     "value": "s"
