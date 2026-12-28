@@ -1514,7 +1514,7 @@ data:
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "sum by (workload) (kube_pod_container_status_waiting_reason{namespace=\"$namespace\",reason=\"CrashLoopBackOff\"} * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
+                "expr": "sum by (workload) (max_over_time(kube_pod_container_status_waiting_reason{namespace=\"$namespace\",reason=\"CrashLoopBackOff\"}[5m]) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
                 "instant": false,
                 "legendFormat": "__auto",
                 "range": true,
@@ -2191,6 +2191,7 @@ data:
                     "mode": "off"
                     }
                 },
+                "decimals": 0,
                 "mappings": [],
                 "noValue": "None reported",
                 "thresholds": {
@@ -2401,6 +2402,7 @@ data:
                     "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
                     }
                 ],
+                "decimals": 0,
                 "mappings": [],
                 "thresholds": {
                     "mode": "absolute",
