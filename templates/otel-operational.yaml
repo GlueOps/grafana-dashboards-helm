@@ -2443,7 +2443,7 @@ data:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "max(otelcol_process_uptime${suffix_seconds}${suffix_total}{\"service${divider:raw}instance${divider:raw}id\"=~\".*\",job=\"$job\",\"service${divider:raw}version\"=\".+\"}) by (\"service${divider:raw}instance${divider:raw}id\",\"service${divider:raw}name\",\"service${divider:raw}version\")\r\nor\r\nmax(\r\n  otelcol_process_uptime${suffix_seconds}${suffix_total}{\"service${divider:raw}instance${divider:raw}id\"=~\".*\",job=\"$job\"} \r\n  * on(job, instance) \r\n  group_left(\"service${divider:raw}version\") \r\n  (\r\n    target_info \r\n    * on(job, instance) \r\n    group_left \r\n    label_replace(target_info{}, \"service${divider:raw}instance${divider:raw}id\", \"$1\", \"instance\", \"(.*)\")\r\n  )\r\n) by (\"service${divider:raw}instance${divider:raw}id\", \"service${divider:raw}name\", \"service${divider:raw}version\")",
+                  "expr": "max by (\"service${divider:raw}instance${divider:raw}id\", \"service${divider:raw}version\") (\n  label_replace(\n    label_replace(\n      otelcol_process_uptime${suffix_seconds}${suffix_total}{job=\"$job\"},\n      \"service${divider:raw}instance${divider:raw}id\", \"$1\", \"instance\", \"(.*)\"),\n    \"service${divider:raw}version\", \"$1\", \"otel_scope_version\", \"(.*)\")\n)",
                   "format": "table",
                   "hide": false,
                   "instant": true,
