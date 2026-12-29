@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.3.2...v0.4.0) (2026-12-29)
+
+
+### Features
+
+* faster request graphs, and links from a slow route to its traces ([#22](https://github.com/GlueOps/grafana-dashboards-helm/issues/22)) ([3f255df](https://github.com/GlueOps/grafana-dashboards-helm/commit/3f255dfcf0cacc8106150e4cbcdeb03c6ee58015))
+
 ## [0.3.2](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.3.1...v0.3.2) (2026-12-29)
 
 
