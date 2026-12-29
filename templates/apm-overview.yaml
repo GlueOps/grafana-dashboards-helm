@@ -31,7 +31,28 @@ data:
       "fiscalYearStartMonth": 0,
       "graphTooltip": 0,
       "id": 4,
-      "links": [],
+      "links": [
+        {
+          "title": "Logs of this app",
+          "type": "link",
+          "url": "/a/grafana-lokiexplore-app/explore/service/${app:percentencode}/logs?var-filters=service_name%7C%3D%7C${app:percentencode}&var-ds=P8E80F9AEF21F6940",
+          "keepTime": true,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "external link",
+          "tags": []
+        },
+        {
+          "title": "Pods of this app",
+          "type": "link",
+          "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?var-workload=${app:percentencode}",
+          "keepTime": true,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "external link",
+          "tags": []
+        }
+      ],
       "panels": [
         {
           "datasource": {
@@ -78,6 +99,7 @@ data:
                   "mode": "off"
                 }
               },
+              "min": 0,
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -119,8 +141,9 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "round(avg_over_time((sum by (service_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
+              "expr": "sum by (service_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])) * 60",
               "instant": false,
+              "interval": "75s",
               "legendFormat": "{{`{{service_name}}`}}",
               "range": true,
               "refId": "A"
@@ -172,6 +195,7 @@ data:
                   "mode": "off"
                 }
               },
+              "min": 0,
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -214,9 +238,10 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "round(avg_over_time((sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"2..\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
+              "expr": "sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"2..\"}[$__rate_interval])) * 60",
               "format": "time_series",
               "instant": false,
+              "interval": "75s",
               "legendFormat": "Http Status 2XX",
               "range": true,
               "refId": "2XX"
@@ -228,10 +253,11 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "round(avg_over_time((sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"3..\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
+              "expr": "sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"3..\"}[$__rate_interval])) * 60",
               "format": "time_series",
               "hide": false,
               "instant": false,
+              "interval": "75s",
               "legendFormat": "Http Status 3XX",
               "range": true,
               "refId": "3XX"
@@ -243,10 +269,11 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "round(avg_over_time((sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"4..\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
+              "expr": "sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"4..\"}[$__rate_interval])) * 60",
               "format": "time_series",
               "hide": false,
               "instant": false,
+              "interval": "75s",
               "legendFormat": "Http Status 4XX",
               "range": true,
               "refId": "4XX"
@@ -258,10 +285,11 @@ data:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "round(avg_over_time((sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"5..\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
+              "expr": "sum (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_response_status_code=~\"5..\"}[$__rate_interval])) * 60",
               "format": "time_series",
               "hide": false,
               "instant": false,
+              "interval": "75s",
               "legendFormat": "Http Status 5XX",
               "range": true,
               "refId": "5XX"
@@ -301,7 +329,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Requests per minute, averaged over the time bucket (10 minutes by default).",
+          "description": "Average over the selected time. Time before the app existed counts as zero.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -351,14 +379,14 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])*60)",
+              "expr": "sum(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__range])) * 60",
               "hide": false,
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "B"
             }
           ],
-          "title": "Overall Request Rate",
+          "title": "Average requests per minute",
           "type": "gauge"
         },
         {
@@ -624,7 +652,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "95 of 100 requests were answered faster than this. Measured over the time bucket (10 minutes by default).",
+          "description": "95 of 100 requests were answered faster than this. Measured over about 10 minutes, longer on long time ranges.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -663,6 +691,7 @@ data:
                   "mode": "off"
                 }
               },
+              "min": 0,
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -708,8 +737,9 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "round(avg_over_time(histogram_quantile(0.95,sum by (le, span_name) (rate(span_metrics_duration_milliseconds_bucket{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])))[$time_bucket:1m]), 0.1)",
+              "expr": "histogram_quantile(0.95, sum by (le, span_name) (rate(span_metrics_duration_milliseconds_bucket{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])))",
               "instant": false,
+              "interval": "150s",
               "legendFormat": "{{`{{span_name}}`}}",
               "range": true,
               "refId": "A"
@@ -723,7 +753,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Requests per minute, averaged over the time bucket (10 minutes by default).",
+          "description": "Requests per minute.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -762,6 +792,7 @@ data:
                   "mode": "off"
                 }
               },
+              "min": 0,
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -807,9 +838,10 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "round(avg_over_time((sum by (span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
+              "expr": "sum by (span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])) * 60",
               "hide": false,
               "instant": false,
+              "interval": "75s",
               "legendFormat": "{{`{{span_name}}`}}",
               "range": true,
               "refId": "B"
@@ -823,7 +855,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Every route of the app. Error Rate is the share of requests that failed in the selected time, usually with status 500 or higher. Not found and other 4xx answers do not count.",
+          "description": "Click a request for its traces, which are kept for 7 days: all, slow (slower than its P95) or failed. All numbers cover the selected time. Error Rate is the share of requests that failed, usually with status 500 or higher. Not found and other 4xx answers do not count.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -855,20 +887,37 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Request"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "All traces",
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22de7lydl3hl9fkd%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22de7lydl3hl9fkd%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                      },
+                      {
+                        "title": "Slow traces",
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22de7lydl3hl9fkd%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22de7lydl3hl9fkd%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20duration%20%3E%20${__data.fields.P95.numeric}ms%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                      },
+                      {
+                        "title": "Failed traces",
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22de7lydl3hl9fkd%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22de7lydl3hl9fkd%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20status%3Derror%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Request Rate"
                 },
                 "properties": [
                   {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "sparkline"
-                    }
-                  },
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "palette-classic"
-                    }
+                    "id": "custom.width",
+                    "value": 125
                   },
                   {
                     "id": "unit",
@@ -879,50 +928,65 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Error Rate"
+                  "options": "P95"
                 },
                 "properties": [
                   {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "spanNulls": false,
-                      "type": "sparkline"
-                    }
-                  },
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "palette-classic"
-                    }
+                    "id": "custom.width",
+                    "value": 80
                   },
                   {
                     "id": "unit",
-                    "value": "percentunit"
+                    "value": "ms"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "P95"
+                  "options": "Error Rate"
                 },
                 "properties": [
                   {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "hideValue": false,
-                      "type": "sparkline"
-                    }
-                  },
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "palette-classic"
-                    }
+                    "id": "custom.width",
+                    "value": 90
                   },
                   {
                     "id": "unit",
-                    "value": "ms"
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -947,7 +1011,12 @@ data:
               "show": false
             },
             "showHeader": true,
-            "sortBy": []
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Request Rate"
+              }
+            ]
           },
           "pluginVersion": "11.4.3",
           "targets": [
@@ -957,12 +1026,10 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$time_bucket])*60)",
-              "format": "time_series",
-              "hide": false,
-              "instant": false,
-              "range": true,
+              "expr": "sum by (service_name,span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range])) * 60",
+              "format": "table",
+              "instant": true,
+              "range": false,
               "refId": "Request Rate"
             },
             {
@@ -971,10 +1038,10 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "histogram_quantile(0.95, sum by (le,service_name,http_request_method,http_route)(rate(span_metrics_duration_milliseconds_bucket{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$time_bucket])))",
-              "hide": false,
-              "instant": false,
-              "range": true,
+              "expr": "histogram_quantile(0.95, sum by (le,service_name,span_name) (rate(span_metrics_duration_milliseconds_bucket{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))) > 0 or 0 * sum by (service_name,span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
               "refId": "P95"
             },
             {
@@ -983,21 +1050,15 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "exemplar": false,
-              "expr": "(sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\",status_code=\"STATUS_CODE_ERROR\"}[$__range])) or 0 * sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))) / sum by (service_name,http_request_method,http_route)(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))",
-              "format": "time_series",
-              "hide": false,
+              "expr": "(sum by (service_name,span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\",status_code=\"STATUS_CODE_ERROR\"}[$__range])) or 0 * sum by (service_name,span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))) / sum by (service_name,span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",http_route=~\"$route\"}[$__range]))",
+              "format": "table",
               "instant": true,
               "range": false,
               "refId": "Error Rate"
             }
           ],
-          "title": "Details",
+          "title": "Routes",
           "transformations": [
-            {
-              "id": "timeSeriesTable",
-              "options": {}
-            },
             {
               "id": "merge",
               "options": {}
@@ -1006,37 +1067,20 @@ data:
               "id": "organize",
               "options": {
                 "excludeByName": {
-                  "Time": true
+                  "Time": true,
+                  "service_name": true
                 },
-                "includeByName": {},
                 "indexByName": {
-                  "Time": 0,
-                  "Trend #P95 Trend": 7,
-                  "Trend #Request Rate Trend": 5,
-                  "Value #P95": 8,
-                  "Value #Request Rate": 6,
-                  "http_request_method": 3,
-                  "http_route": 2,
-                  "http_response_status_code": 4,
-                  "service_name": 1
+                  "span_name": 0,
+                  "Value #Request Rate": 1,
+                  "Value #P95": 2,
+                  "Value #Error Rate": 3
                 },
                 "renameByName": {
-                  "Trend": "Request Rate Trend",
-                  "Trend #Error Rate": "Error Rate",
-                  "Trend #Error Rate Trend": "Error Rate Trend",
-                  "Trend #P95": "P95",
-                  "Trend #P95 Trend": "P95 Latency Trend",
-                  "Trend #Request Rate": "Request Rate",
-                  "Trend #Request Rate Trend": "Request Rate Trend",
-                  "Value": "Request Rate",
-                  "Value #A": "Error Rate",
-                  "Value #Error Rate": "Error Rate",
-                  "Value #P95": "P95 Latency",
+                  "span_name": "Request",
                   "Value #Request Rate": "Request Rate",
-                  "http_request_method": "Method",
-                  "http_route": "Route",
-                  "http_response_status_code": "Status Code",
-                  "service_name": "Application"
+                  "Value #P95": "P95",
+                  "Value #Error Rate": "Error Rate"
                 }
               }
             }
@@ -1148,6 +1192,21 @@ data:
                         }
                       ]
                     }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -1164,6 +1223,21 @@ data:
                   {
                     "id": "unit",
                     "value": "s"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -1354,6 +1428,21 @@ data:
                         }
                       ]
                     }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -1370,6 +1459,21 @@ data:
                   {
                     "id": "unit",
                     "value": "s"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -1573,39 +1677,6 @@ data:
             "refresh": 1,
             "regex": "",
             "type": "query"
-          },
-          {
-            "current": {
-              "text": "10m",
-              "value": "10m"
-            },
-            "hide": 1,
-            "label": "Time bucket",
-            "name": "time_bucket",
-            "options": [
-              {
-                "selected": false,
-                "text": "5m",
-                "value": "5m"
-              },
-              {
-                "selected": true,
-                "text": "10m",
-                "value": "10m"
-              },
-              {
-                "selected": false,
-                "text": "15m",
-                "value": "15m"
-              },
-              {
-                "selected": false,
-                "text": "20m",
-                "value": "20m"
-              }
-            ],
-            "query": "5m,10m,15m,20m",
-            "type": "custom"
           }
         ]
       },
