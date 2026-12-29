@@ -1318,7 +1318,7 @@ data:
                 }
             ],
             "title": "Pods not running",
-            "description": "Pending, failed or unknown. Crashing apps appear under CrashLoopBackOff.",
+            "description": "Pending, failed or unknown. Crashing apps appear under Pods with a problem.",
             "type": "stat"
             },
             {
@@ -1391,7 +1391,7 @@ data:
                 "overrides": []
             },
             "gridPos": {
-                "h": 8,
+                "h": 11,
                 "w": 13,
                 "x": 11,
                 "y": 2
@@ -1428,111 +1428,148 @@ data:
             "type": "timeseries"
             },
             {
-            "datasource": {
+              "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
-            },
-            "fieldConfig": {
+              },
+              "description": "Pods that cannot start, keep crashing, fit on no node, or are not ready for 5 minutes. Covers the last 5 minutes of the selected time, so a fixed pod can stay listed that long. Finished jobs do not count, also when they failed.",
+              "fieldConfig": {
                 "defaults": {
-                "color": {
-                    "mode": "palette-classic"
-                },
-                "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 0,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                    "legend": false,
-                    "tooltip": false,
-                    "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                    "type": "linear"
-                    },
-                    "showPoints": "auto",
-                    "spanNulls": false,
-                    "stacking": {
-                    "group": "A",
-                    "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                    "mode": "off"
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
                     }
-                },
-                "links": [
-                    {
-                    "targetBlank": true,
-                    "title": "Pods of this app",
-                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
-                    }
-                ],
-                "mappings": [],
-                "noValue": "None reported",
-                "thresholds": {
+                  },
+                  "noValue": "No pods with a problem",
+                  "thresholds": {
                     "mode": "absolute",
                     "steps": [
-                    {
+                      {
                         "color": "green",
                         "value": null
-                    },
-                    {
-                        "color": "red",
-                        "value": 80
-                    }
+                      }
                     ]
-                }
+                  }
                 },
-                "overrides": []
-            },
-            "gridPos": {
-                "h": 5,
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "workload"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom.viz",
+                        "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Pod"
+                    },
+                    "properties": [
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "targetBlank": true,
+                            "title": "Pod overview",
+                            "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__data.fields.workload}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                          },
+                          {
+                            "targetBlank": true,
+                            "title": "Logs",
+                            "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__data.fields.Pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__data.fields.Pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Container"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 75
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Reason"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 210
+                      }
+                    ]
+                  }
+                ]
+              },
+              "gridPos": {
+                "h": 8,
                 "w": 11,
                 "x": 0,
                 "y": 5
-            },
-            "id": 24,
-            "options": {
-                "legend": {
-                "calcs": [],
-                "displayMode": "list",
-                "placement": "bottom",
-                "showLegend": true
-                },
-                "tooltip": {
-                "mode": "single",
-                "sort": "none"
-                }
-            },
-            "pluginVersion": "11.4.3",
-            "targets": [
+              },
+              "id": 24,
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "sortBy": [
+                  {
+                    "displayName": "Pod",
+                    "desc": false
+                  }
+                ]
+              },
+              "pluginVersion": "11.4.3",
+              "targets": [
                 {
-                "datasource": {
+                  "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
-                },
-                "editorMode": "code",
-                "exemplar": false,
-                "expr": "sum by (workload) (max by (namespace,pod,container) (max_over_time(kube_pod_container_status_waiting_reason{namespace=\"$namespace\",reason=\"CrashLoopBackOff\"}[$__rate_interval])) * on(namespace,pod) group_left(workload) topk by (namespace,pod) (1, max by (namespace,pod,workload) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel[$__rate_interval]))))",
-                "instant": false,
-                "interval": "75s",
-                "legendFormat": "__auto",
-                "range": true,
-                "refId": "A"
+                  },
+                  "editorMode": "code",
+                  "expr": "((topk by (pod,container) (1, sum by (pod,container,reason) (count_over_time({__name__=~\"kube_pod(_init)?_container_status_waiting_reason\",namespace=\"$namespace\",reason!~\"ContainerCreating|PodInitializing\"}[5m]))) and on(pod) kube_pod_info{namespace=\"$namespace\"}) or on(pod) (topk by (pod,container) (1, max by (pod,container,reason) ({__name__=~\"kube_pod(_init)?_container_status_terminated_reason\",namespace=\"$namespace\",reason!=\"Completed\"}) > 0) and on(pod) (kube_pod_status_phase{namespace=\"$namespace\",phase=~\"Pending|Running\"} == 1)) or on(pod) label_replace(label_replace(max by (pod) (kube_pod_status_unschedulable{namespace=\"$namespace\"}) > 0, \"reason\", \"Unschedulable\", \"\", \"\") or on(pod) label_replace(min by (pod) (min_over_time(kube_pod_status_ready{namespace=\"$namespace\",condition=\"false\"}[5m])) == 1 and on(pod) (time() - kube_pod_created{namespace=\"$namespace\"} > 300) and on(pod) (kube_pod_status_phase{namespace=\"$namespace\",phase=~\"Pending|Running\"} == 1), \"reason\", \"Not ready for 5 minutes\", \"\", \"\"), \"container\", \"-\", \"\", \"\")) * on(pod) group_left(workload) topk by (pod) (1, max by (pod,workload) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\"}[5m])))",
+                  "format": "table",
+                  "instant": true,
+                  "range": false,
+                  "refId": "A"
                 }
-            ],
-            "title": "Containers in CrashloopBackOff",
-            "type": "timeseries"
+              ],
+              "title": "Pods with a problem",
+              "transformations": [
+                {
+                  "id": "organize",
+                  "options": {
+                    "excludeByName": {
+                      "Time": true,
+                      "Value": true
+                    },
+                    "indexByName": {
+                      "pod": 0,
+                      "container": 1,
+                      "reason": 2,
+                      "workload": 3
+                    },
+                    "renameByName": {
+                      "pod": "Pod",
+                      "container": "Container",
+                      "reason": "Reason"
+                    }
+                  }
+                }
+              ],
+              "type": "table"
             },
             {
             "id": 21,
@@ -1541,7 +1578,7 @@ data:
             "description": "",
             "gridPos": {
                 "x": 0,
-                "y": 10,
+                "y": 13,
                 "h": 7,
                 "w": 24
             },
@@ -1721,7 +1758,7 @@ data:
             "title": "Memory Intensive Apps",
             "gridPos": {
                 "x": 0,
-                "y": 17,
+                "y": 20,
                 "h": 7,
                 "w": 24
             },
@@ -2022,7 +2059,7 @@ data:
                 "h": 6,
                 "w": 11,
                 "x": 0,
-                "y": 24
+                "y": 27
             },
             "id": 26,
             "options": {
@@ -2128,7 +2165,7 @@ data:
                 "h": 6,
                 "w": 13,
                 "x": 11,
-                "y": 24
+                "y": 27
             },
             "id": 22,
             "options": {
@@ -2234,7 +2271,7 @@ data:
                 "h": 6,
                 "w": 11,
                 "x": 0,
-                "y": 30
+                "y": 33
             },
             "id": 31,
             "options": {
@@ -2340,7 +2377,7 @@ data:
                 "h": 6,
                 "w": 13,
                 "x": 11,
-                "y": 30
+                "y": 33
             },
             "id": 27,
             "options": {
@@ -2445,7 +2482,7 @@ data:
                 "h": 6,
                 "w": 12,
                 "x": 0,
-                "y": 36
+                "y": 39
             },
             "id": 25,
             "options": {
@@ -2551,7 +2588,7 @@ data:
                 "h": 6,
                 "w": 12,
                 "x": 12,
-                "y": 36
+                "y": 39
             },
             "id": 30,
             "options": {
@@ -2656,7 +2693,7 @@ data:
                 "h": 6,
                 "w": 11,
                 "x": 0,
-                "y": 42
+                "y": 45
             },
             "id": 28,
             "options": {
@@ -2761,7 +2798,7 @@ data:
                 "h": 6,
                 "w": 13,
                 "x": 11,
-                "y": 42
+                "y": 45
             },
             "id": 29,
             "options": {
@@ -2800,7 +2837,7 @@ data:
                 "h": 1,
                 "w": 24,
                 "x": 0,
-                "y": 48
+                "y": 51
             },
             "id": 32,
             "panels": [],
@@ -2880,7 +2917,7 @@ data:
                 "h": 8,
                 "w": 6,
                 "x": 0,
-                "y": 49
+                "y": 52
             },
             "id": 33,
             "options": {
@@ -2988,7 +3025,7 @@ data:
                 "h": 8,
                 "w": 6,
                 "x": 6,
-                "y": 49
+                "y": 52
             },
             "id": 34,
             "options": {
@@ -3063,7 +3100,7 @@ data:
                 "h": 8,
                 "w": 12,
                 "x": 12,
-                "y": 49
+                "y": 52
             },
             "id": 37,
             "options": {
@@ -3151,7 +3188,7 @@ data:
                 "h": 8,
                 "w": 12,
                 "x": 0,
-                "y": 57
+                "y": 60
               },
               "datasource": {
                 "type": "prometheus",
@@ -3311,7 +3348,7 @@ data:
                 "h": 8,
                 "w": 12,
                 "x": 12,
-                "y": 57
+                "y": 60
             },
             "id": 43,
             "options": {
@@ -3384,7 +3421,7 @@ data:
                 "h": 10,
                 "w": 12,
                 "x": 0,
-                "y": 65
+                "y": 68
             },
             "id": 39,
             "options": {
@@ -3455,7 +3492,7 @@ data:
                 "h": 10,
                 "w": 12,
                 "x": 12,
-                "y": 65
+                "y": 68
             },
             "id": 38,
             "options": {
