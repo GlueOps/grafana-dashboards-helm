@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.5.1...v0.5.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* drop the nginx note from the Top IPs tables ([#28](https://github.com/GlueOps/grafana-dashboards-helm/issues/28)) ([53f0039](https://github.com/GlueOps/grafana-dashboards-helm/commit/53f00394247cd9d92b5131dd4c24ca7e75b88fca))
+
 ## [0.5.1](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.5.0...v0.5.1) (2026-12-29)
 
 
