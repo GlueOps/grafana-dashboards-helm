@@ -92,26 +92,33 @@ data:
                     "value": 80
                   }
                 ]
-              },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
-                }
-              ]
+              }
             },
             "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "A"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                        {
+                          "targetBlank": true,
+                          "title": "Logs",
+                          "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                        }
+                    ]
+                  }
+                ]
+              },
               {
                 "matcher": {
                   "id": "byFrameRefID",
                   "options": "B"
                 },
                 "properties": [
-                  {
-                    "id": "links",
-                    "value": []
-                  },
                   {
                     "id": "custom.lineStyle",
                     "value": {
@@ -137,10 +144,6 @@ data:
                   "options": "C"
                 },
                 "properties": [
-                  {
-                    "id": "links",
-                    "value": []
-                  },
                   {
                     "id": "custom.lineStyle",
                     "value": {
@@ -556,13 +559,6 @@ data:
                   "mode": "off"
                 }
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
-                }
-              ],
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -583,13 +579,27 @@ data:
               {
                 "matcher": {
                   "id": "byFrameRefID",
-                  "options": "B"
+                  "options": "A"
                 },
                 "properties": [
                   {
                     "id": "links",
-                    "value": []
-                  },
+                    "value": [
+                        {
+                          "targetBlank": true,
+                          "title": "Logs",
+                          "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                        }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
                   {
                     "id": "custom.lineStyle",
                     "value": {
@@ -615,10 +625,6 @@ data:
                   "options": "C"
                 },
                 "properties": [
-                  {
-                    "id": "links",
-                    "value": []
-                  },
                   {
                     "id": "custom.lineStyle",
                     "value": {
