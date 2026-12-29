@@ -1470,6 +1470,13 @@ data:
                     "mode": "off"
                     }
                 },
+                "links": [
+                    {
+                    "targetBlank": true,
+                    "title": "Pods of this app",
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
+                    }
+                ],
                 "mappings": [],
                 "noValue": "None reported",
                 "thresholds": {
@@ -1516,8 +1523,9 @@ data:
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "sum by (workload) (max_over_time(kube_pod_container_status_waiting_reason{namespace=\"$namespace\",reason=\"CrashLoopBackOff\"}[5m]) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
+                "expr": "sum by (workload) (max by (namespace,pod,container) (max_over_time(kube_pod_container_status_waiting_reason{namespace=\"$namespace\",reason=\"CrashLoopBackOff\"}[$__rate_interval])) * on(namespace,pod) group_left(workload) topk by (namespace,pod) (1, max by (namespace,pod,workload) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel[$__rate_interval]))))",
                 "instant": false,
+                "interval": "75s",
                 "legendFormat": "__auto",
                 "range": true,
                 "refId": "A"
@@ -2195,6 +2203,13 @@ data:
                     }
                 },
                 "decimals": 0,
+                "links": [
+                    {
+                    "targetBlank": true,
+                    "title": "Pods of this app",
+                    "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?orgId=1&refresh=10s&var-workload=${__field.labels.workload}&${__url_time_range}"
+                    }
+                ],
                 "mappings": [],
                 "noValue": "None reported",
                 "thresholds": {
@@ -2240,8 +2255,9 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum by (workload) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\"}[$time_bucket]) * on(namespace,pod,container) group_left() max by (namespace,pod,container) (kube_pod_container_status_last_terminated_reason{namespace=\"$namespace\",reason=\"OOMKilled\"}) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
+                "expr": "sum by (workload) (sum_over_time(((kube_pod_container_status_restarts_total{namespace=\"$namespace\"} - kube_pod_container_status_restarts_total{namespace=\"$namespace\"} offset 1m) * on(namespace,pod,container) group_left() max by (namespace,pod,container) (kube_pod_container_status_last_terminated_reason{namespace=\"$namespace\",reason=\"OOMKilled\"}))[$__rate_interval:1m]) * on(namespace,pod) group_left(workload) topk by (namespace,pod) (1, max by (namespace,pod,workload) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel[$__rate_interval]))))",
                 "instant": false,
+                "interval": "75s",
                 "legendFormat": "__auto",
                 "range": true,
                 "refId": "A"
@@ -2450,8 +2466,9 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum by (workload) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\", container!=\"\"}[5m]) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
+                "expr": "sum by (workload) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\", container!=\"\"}[$__rate_interval]) * on(namespace,pod) group_left(workload) topk by (namespace,pod) (1, max by (namespace,pod,workload) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel[$__rate_interval]))))",
                 "instant": false,
+                "interval": "75s",
                 "legendFormat": "__auto",
                 "range": true,
                 "refId": "A"
@@ -2851,7 +2868,8 @@ data:
                         "value": 80
                     }
                     ]
-                }
+                },
+                "unit": "reqpm"
                 },
                 "overrides": []
             },
@@ -2889,7 +2907,7 @@ data:
                 "refId": "A"
                 }
             ],
-            "title": "Requests By Service",
+            "title": "Requests per minute by app",
             "type": "timeseries"
             },
             {
@@ -2939,10 +2957,11 @@ data:
                     {
                     "targetBlank": true,
                     "title": "Show Details",
-                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&${__url_time_range}"
+                    "url": "/d/opentelemetry-apm/apm-overview?orgId=1&refresh=30s&var-app=${__field.labels.service_name}&var-route=All&${__url_time_range}"
                     }
                 ],
                 "mappings": [],
+                "noValue": "No errors",
                 "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -2955,7 +2974,8 @@ data:
                         "value": 80
                     }
                     ]
-                }
+                },
+                "unit": "reqpm"
                 },
                 "overrides": []
             },
@@ -2986,15 +3006,16 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "sum by (http_response_status_code) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\", http_response_status_code=~\"5..\"}[$time_bucket]))",
+                "expr": "sum by (service_name) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval])) * 60",
                 "instant": false,
+                "interval": "45s",
                 "legendFormat": "__auto",
                 "range": true,
                 "refId": "A"
                 }
             ],
-            "title": "Errors ",
-            "description": "Requests per second that an app answered with status 500 or higher, for all apps together. Not found and other 4xx answers do not count.",
+            "title": "Errors per minute by app",
+            "description": "Failed requests per app: answered with status 500 or higher, or a failed gRPC call. Not found and other 4xx answers do not count.",
             "type": "timeseries"
             },
             {
