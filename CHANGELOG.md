@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.5.2...v0.6.0) (2026-12-29)
+
+
+### Features
+
+* give the customer dashboards and the Loki and Tempo data sources readable ids ([#30](https://github.com/GlueOps/grafana-dashboards-helm/issues/30)) ([0a0bbf2](https://github.com/GlueOps/grafana-dashboards-helm/commit/0a0bbf22cfa2d4413e07cc3baa79c89a0407dae8))
+
 ## [0.5.2](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.5.1...v0.5.2) (2026-12-29)
 
 
