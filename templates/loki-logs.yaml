@@ -39,7 +39,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "gridPos": {
             "h": 23,
@@ -62,7 +62,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "editorMode": "code",
               "expr": "{app=\"$workload\"} |= \"$search\"",
@@ -83,7 +83,7 @@ data:
           {
             "datasource": {
               "type": "loki",
-              "uid": "P8E80F9AEF21F6940"
+              "uid": "loki"
             },
             "definition": "",
             "description": "workload",

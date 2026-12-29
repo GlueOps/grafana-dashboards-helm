@@ -18,7 +18,7 @@ Then update the version in k8s-monitoring-helm (`apps/templates/app-grafana-dash
 ## Rules
 - This repo is public: no tenant names, cluster domains or IPs in dashboards, including saved variable values.
 - Escape Grafana's `{{ }}` for Helm (see README).
-- Keep a dashboard's `uid` when changing it: links and bookmarks use it.
+- Keep a dashboard's `uid` when changing it: links and bookmarks use it. Give new ones a readable `uid`, such as `apm-overview`.
 
 ## Decisions
 - The README has no version in it, so release PRs need no generated commit.
