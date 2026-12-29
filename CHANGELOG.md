@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.4.0...v0.5.0) (2026-12-29)
+
+
+### Features
+
+* list pods with a problem and the reason on Kubernetes Overview ([#24](https://github.com/GlueOps/grafana-dashboards-helm/issues/24)) ([e3bf2b8](https://github.com/GlueOps/grafana-dashboards-helm/commit/e3bf2b84505f6e02028561380cd10b0ecc04db0e))
+
 ## [0.4.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.3.2...v0.4.0) (2026-12-29)
 
 
