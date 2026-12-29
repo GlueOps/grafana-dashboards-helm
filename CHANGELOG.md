@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.3.1...v0.3.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* show every restart, errors per app, and keep the selected time in log links ([#20](https://github.com/GlueOps/grafana-dashboards-helm/issues/20)) ([4073b80](https://github.com/GlueOps/grafana-dashboards-helm/commit/4073b80cc7590c85b0080418ab2086a79237e277))
+
 ## [0.3.1](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.3.0...v0.3.1) (2026-12-28)
 
 
