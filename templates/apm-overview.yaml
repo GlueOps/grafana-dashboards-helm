@@ -1192,6 +1192,21 @@ data:
                         }
                       ]
                     }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -1208,6 +1223,21 @@ data:
                   {
                     "id": "unit",
                     "value": "s"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -1398,6 +1428,21 @@ data:
                         }
                       ]
                     }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -1414,6 +1459,21 @@ data:
                   {
                     "id": "unit",
                     "value": "s"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "nan",
+                          "result": {
+                            "index": 0,
+                            "text": "-"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
