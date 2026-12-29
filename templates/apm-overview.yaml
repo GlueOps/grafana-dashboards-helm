@@ -913,7 +913,7 @@ data:
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 100
+                    "value": 125
                   },
                   {
                     "id": "unit",
