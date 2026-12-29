@@ -2044,8 +2044,9 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "avg by (workload) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"$namespace\", container!=\"\"}[$time_bucket]) / rate(container_cpu_cfs_periods_total{namespace=\"$namespace\", container!=\"\"}[$time_bucket]) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
+                "expr": "avg by (workload) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"$namespace\", container!=\"\"}[$__rate_interval]) / rate(container_cpu_cfs_periods_total{namespace=\"$namespace\", container!=\"\"}[$__rate_interval]) * on(namespace,pod) group_left(workload) max by(namespace,pod,workload)(namespace_workload_pod:kube_pod_owner:relabel))",
                 "instant": false,
+                "interval": "150s",
                 "legendFormat": "{{`{{workload}}`}}",
                 "range": true,
                 "refId": "A"
@@ -2900,8 +2901,9 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "round(avg_over_time((sum by (service_name) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
+                "expr": "sum by (service_name) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])) * 60",
                 "instant": false,
+                "interval": "75s",
                 "legendFormat": "__auto",
                 "range": true,
                 "refId": "A"
@@ -3008,7 +3010,7 @@ data:
                 "editorMode": "code",
                 "expr": "sum by (service_name) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval])) * 60",
                 "instant": false,
-                "interval": "45s",
+                "interval": "75s",
                 "legendFormat": "__auto",
                 "range": true,
                 "refId": "A"
@@ -3328,8 +3330,9 @@ data:
                     "uid": "prometheus"
                 },
                 "editorMode": "code",
-                "expr": "round(avg_over_time((sum by (http_response_status_code,service_name) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\"}[$time_bucket])) * 60)[$time_bucket:1m]),0.01)",
+                "expr": "sum by (http_response_status_code,service_name) (rate(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])) * 60",
                 "instant": false,
+                "interval": "75s",
                 "legendFormat": "[{{`{{http_response_status_code}}`}}] {{`{{service_name}}`}}",
                 "range": true,
                 "refId": "A"
@@ -3501,40 +3504,6 @@ data:
                 "query": "{{ splitList "." .Values.captain_domain | first }}",
                 "skipUrlSync": true,
                 "type": "constant"
-            },
-            {
-                "current": {
-                "text": "10m",
-                "value": "10m"
-                },
-                "description": "",
-                "hide": 1,
-                "label": "Time Bucket",
-                "name": "time_bucket",
-                "options": [
-                {
-                    "selected": false,
-                    "text": "5m",
-                    "value": "5m"
-                },
-                {
-                    "selected": true,
-                    "text": "10m",
-                    "value": "10m"
-                },
-                {
-                    "selected": false,
-                    "text": "15m",
-                    "value": "15m"
-                },
-                {
-                    "selected": false,
-                    "text": "20m",
-                    "value": "20m"
-                }
-                ],
-                "query": "5m,10m,15m,20m",
-                "type": "custom"
             }
             ]
         },
