@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.5.0...v0.5.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* explain the limits of the Top IPs tables ([#26](https://github.com/GlueOps/grafana-dashboards-helm/issues/26)) ([488ea0d](https://github.com/GlueOps/grafana-dashboards-helm/commit/488ea0d588343031d613ba7c908d0ac22b1b3aea))
+
 ## [0.5.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.4.0...v0.5.0) (2026-12-29)
 
 
