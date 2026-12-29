@@ -3194,7 +3194,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "description": "The 10 addresses with the most requests in the 24 hours before the end of the selected time. Counts visitors from outside the cluster, for apps that send traces.\n\nVisitors can fake their address: before you block one, check ClientAddr in Traefik's access log (ClientHost can be fake too). Behind a CDN, ClientAddr is the CDN. A request that passes through several apps can count more than once. After an upgrade, counts can start over and need up to 24 hours to be complete.",
+              "description": "The 10 addresses with the most requests in the 24 hours before the end of the selected time. Counts visitors from outside the cluster, for apps that send traces.\n\nVisitors can fake their address, so check it before you block one. In Traefik's access log, ClientAddr is the real sender and ClientHost can be fake. Behind a CDN, ClientAddr is the CDN. nginx's access log doesn't show the real sender. A request that passes through several apps can count more than once. After an upgrade, counts can start over and need up to 24 hours to be complete.",
               "targets": [
                 {
                   "datasource": {
