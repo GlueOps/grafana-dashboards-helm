@@ -1318,7 +1318,7 @@ data:
                 }
             ],
             "title": "Pods not running",
-            "description": "Pending, failed or unknown. Crashing apps appear under CrashLoopBackOff.",
+            "description": "Pending, failed or unknown. Crashing apps appear under Pods with a problem.",
             "type": "stat"
             },
             {
@@ -1432,7 +1432,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "description": "Pods that cannot start, fit on no node, or are not ready for 5 minutes. Shows the end of the selected time. Finished jobs do not count.",
+              "description": "Pods that cannot start, keep crashing, fit on no node, or are not ready for 5 minutes. Covers the last 5 minutes of the selected time, so a fixed pod can stay listed that long. Finished jobs do not count, also when they failed.",
               "fieldConfig": {
                 "defaults": {
                   "custom": {
@@ -1539,7 +1539,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "((topk by (pod,container) (1, sum by (pod,container,reason) (count_over_time(kube_pod_container_status_waiting_reason{namespace=\"$namespace\",reason!~\"ContainerCreating|PodInitializing\"}[5m]) or count_over_time(kube_pod_init_container_status_waiting_reason{namespace=\"$namespace\",reason!~\"ContainerCreating|PodInitializing\"}[5m]))) and on(pod) kube_pod_info{namespace=\"$namespace\"}) or on(pod) (label_replace(label_replace(max by (pod) (kube_pod_status_unschedulable{namespace=\"$namespace\"}) > 0, \"reason\", \"Unschedulable\", \"\", \"\"), \"container\", \"-\", \"\", \"\")) or on(pod) (label_replace(label_replace(max by (pod) (min_over_time(kube_pod_status_ready{namespace=\"$namespace\",condition=\"false\"}[5m])) == 1 and on(pod) (time() - kube_pod_created{namespace=\"$namespace\"} > 300) and on(pod) (kube_pod_status_phase{namespace=\"$namespace\",phase=~\"Pending|Running\"} == 1), \"reason\", \"Not ready for 5 minutes\", \"\", \"\"), \"container\", \"-\", \"\", \"\"))) * on(pod) group_left(workload) topk by (pod) (1, max by (pod,workload) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\"}[5m])))",
+                  "expr": "((topk by (pod,container) (1, sum by (pod,container,reason) (count_over_time({__name__=~\"kube_pod(_init)?_container_status_waiting_reason\",namespace=\"$namespace\",reason!~\"ContainerCreating|PodInitializing\"}[5m]))) and on(pod) kube_pod_info{namespace=\"$namespace\"}) or on(pod) (topk by (pod,container) (1, max by (pod,container,reason) ({__name__=~\"kube_pod(_init)?_container_status_terminated_reason\",namespace=\"$namespace\",reason!=\"Completed\"}) > 0) and on(pod) (kube_pod_status_phase{namespace=\"$namespace\",phase=~\"Pending|Running\"} == 1)) or on(pod) label_replace(label_replace(max by (pod) (kube_pod_status_unschedulable{namespace=\"$namespace\"}) > 0, \"reason\", \"Unschedulable\", \"\", \"\") or on(pod) label_replace(min by (pod) (min_over_time(kube_pod_status_ready{namespace=\"$namespace\",condition=\"false\"}[5m])) == 1 and on(pod) (time() - kube_pod_created{namespace=\"$namespace\"} > 300) and on(pod) (kube_pod_status_phase{namespace=\"$namespace\",phase=~\"Pending|Running\"} == 1), \"reason\", \"Not ready for 5 minutes\", \"\", \"\"), \"container\", \"-\", \"\", \"\")) * on(pod) group_left(workload) topk by (pod) (1, max by (pod,workload) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\"}[5m])))",
                   "format": "table",
                   "instant": true,
                   "range": false,
