@@ -35,7 +35,7 @@ data:
         {
           "title": "Logs of this app",
           "type": "link",
-          "url": "/a/grafana-lokiexplore-app/explore/service/${app:percentencode}/logs?var-filters=service_name%7C%3D%7C${app:percentencode}&var-ds=P8E80F9AEF21F6940",
+          "url": "/a/grafana-lokiexplore-app/explore/service/${app:percentencode}/logs?var-filters=service_name%7C%3D%7C${app:percentencode}&var-ds=loki",
           "keepTime": true,
           "includeVars": false,
           "targetBlank": false,
@@ -45,7 +45,7 @@ data:
         {
           "title": "Pods of this app",
           "type": "link",
-          "url": "/d/ce60j8f8umhhcc/kubernetes-pod-overview?var-workload=${app:percentencode}",
+          "url": "/d/kubernetes-pod-overview/kubernetes-pod-overview?var-workload=${app:percentencode}",
           "keepTime": true,
           "includeVars": false,
           "targetBlank": false,
@@ -895,15 +895,15 @@ data:
                     "value": [
                       {
                         "title": "All traces",
-                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22de7lydl3hl9fkd%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22de7lydl3hl9fkd%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
                       },
                       {
                         "title": "Slow traces",
-                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22de7lydl3hl9fkd%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22de7lydl3hl9fkd%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20duration%20%3E%20${__data.fields.P95.numeric}ms%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20duration%20%3E%20${__data.fields.P95.numeric}ms%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
                       },
                       {
                         "title": "Failed traces",
-                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22de7lydl3hl9fkd%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22de7lydl3hl9fkd%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20status%3Derror%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20status%3Derror%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
                       }
                     ]
                   }
@@ -1575,7 +1575,7 @@ data:
         {
           "datasource": {
             "type": "tempo",
-            "uid": "de7lydl3hl9fkd"
+            "uid": "tempo"
           },
           "description": "The selected app and its direct neighbours, averaged over the selected time. \"user\" is where a trace starts: a browser, a job, or a caller that sends no traces. 0 ms means the service sends no traces; the table above has the time this app waited. Press v for full screen.",
           "fieldConfig": {
@@ -1599,7 +1599,7 @@ data:
             {
               "datasource": {
                 "type": "tempo",
-                "uid": "de7lydl3hl9fkd"
+                "uid": "tempo"
               },
               "queryType": "serviceMap",
               "refId": "A",
@@ -1687,7 +1687,7 @@ data:
       "timepicker": {},
       "timezone": "",
       "title": "APM Overview",
-      "uid": "opentelemetry-apm",
+      "uid": "apm-overview",
       "version": 2,
       "weekStart": ""
     }

@@ -1208,7 +1208,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "fieldConfig": {
                 "defaults": {},
@@ -1236,7 +1236,7 @@ data:
                 {
                   "datasource": {
                     "type": "loki",
-                    "uid": "P8E80F9AEF21F6940"
+                    "uid": "loki"
                   },
                   "editorMode": "code",
                   "expr": "{cluster=\"$cluster\", namespace=\"$namespace\", job=~\"($namespace)/loki-ingester\"} |= \"level=error\"",
@@ -2501,7 +2501,7 @@ data:
           {
             "current": {
               "text": "Loki",
-              "value": "P8E80F9AEF21F6940"
+              "value": "loki"
             },
             "name": "loki_datasource",
             "options": [],

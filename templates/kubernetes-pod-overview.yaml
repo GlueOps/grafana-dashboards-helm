@@ -107,7 +107,7 @@ data:
                         {
                           "targetBlank": true,
                           "title": "Logs",
-                          "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                          "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                         }
                     ]
                   }
@@ -365,7 +365,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__data.fields.Container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__data.fields.Container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__data.fields.Container}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_container_name|=|${__data.fields.Container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -588,7 +588,7 @@ data:
                         {
                           "targetBlank": true,
                           "title": "Logs",
-                          "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                          "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                         }
                     ]
                   }
@@ -718,7 +718,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__data.fields.Container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__data.fields.Container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__data.fields.Container}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_container_name|=|${__data.fields.Container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -959,7 +959,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1063,7 +1063,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1167,7 +1167,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1271,7 +1271,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1375,7 +1375,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1479,7 +1479,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1583,7 +1583,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1698,7 +1698,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__field.labels.pod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name|=|${__field.labels.pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1813,7 +1813,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1919,7 +1919,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__field.labels.container}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_container_name|=|${__field.labels.container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -1996,7 +1996,7 @@ data:
                 {
                   "targetBlank": true,
                   "title": "Logs",
-                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__data.fields.Container}/logs?${__url_time_range}&var-ds=P8E80F9AEF21F6940&var-filters=k8s_container_name|=|${__data.fields.Container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
+                  "url": "/a/grafana-lokiexplore-app/explore/k8s_container_name/${__data.fields.Container}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_container_name|=|${__data.fields.Container}&var-filters=k8s_pod_name|=|${pod}&patterns=[]&var-fields=&var-levels=&var-metadata=&var-patterns=&var-lineFilterV2=&var-lineFilters=&urlColumns=[]&visualizationType=\"logs\"&displayedFields=[]&var-all-fields=&sortOrder=\"Descending\"&wrapLogMessage=false"
                 }
               ],
               "mappings": [],
@@ -2281,7 +2281,7 @@ data:
       "timepicker": {},
       "timezone": "utc",
       "title": "Kubernetes POD Overview",
-      "uid": "ce60j8f8umhhcc",
+      "uid": "kubernetes-pod-overview",
       "version": 2,
       "weekStart": ""
     }
