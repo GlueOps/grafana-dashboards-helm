@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.6.0...v0.7.0) (2026-12-30)
+
+
+### Features
+
+* show restarts and new versions, and link pods, logs and requests ([#32](https://github.com/GlueOps/grafana-dashboards-helm/issues/32)) ([a0dd393](https://github.com/GlueOps/grafana-dashboards-helm/commit/a0dd393ad92286508fabe43c2e4b9c3006c848da))
+
 ## [0.6.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.5.2...v0.6.0) (2026-12-29)
 
 
