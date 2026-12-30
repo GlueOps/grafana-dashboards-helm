@@ -484,7 +484,6 @@ data:
           "description": "request amount distribution",
           "fieldConfig": {
             "defaults": {
-              "noValue": "No requests",
               "noValue": "No requests in this time range, or this app sends no traces.",
               "color": {
                 "mode": "palette-classic"
@@ -563,6 +562,7 @@ data:
           },
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests",
               "min": 0,
               "mappings": [],
               "thresholds": {
