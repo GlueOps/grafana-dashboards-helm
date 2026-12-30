@@ -29,15 +29,381 @@ data:
       "fiscalYearStartMonth": 0,
       "graphTooltip": 0,
       "id": 40,
-      "links": [],
+      "links": [
+        {
+          "title": "Logs of this pod",
+          "type": "link",
+          "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${pod:percentencode}/logs?var-filters=k8s_pod_name%7C%3D%7C${pod:percentencode}&var-filters=k8s_namespace_name%7C%3D%7C${namespace:percentencode}&var-ds=loki",
+          "keepTime": true,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "external link",
+          "tags": []
+        },
+        {
+          "title": "Logs of this app",
+          "type": "link",
+          "url": "/a/grafana-lokiexplore-app/explore/service/${workload:percentencode}/logs?var-filters=service_name%7C%3D%7C${workload:percentencode}&var-filters=k8s_namespace_name%7C%3D%7C${namespace:percentencode}&var-ds=loki",
+          "keepTime": true,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "external link",
+          "tags": []
+        },
+        {
+          "title": "Requests of this app",
+          "type": "link",
+          "url": "/d/apm-overview/apm-overview?var-app=${workload:percentencode}",
+          "keepTime": true,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "external link",
+          "tags": []
+        }
+      ],
       "panels": [
+        {
+          "id": 17,
+          "type": "table",
+          "title": "Restarts and start problems",
+          "description": "Pods of this app that restarted, failed or cannot start, not only the selected one. Click \"Last stop\" for the logs before it, or the pod for all its logs.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "No restarts or start problems",
+              "custom": {
+                "align": "left",
+                "cellOptions": {
+                  "type": "auto"
+                }
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Pod"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Show this pod below",
+                        "url": "/d/kubernetes-pod-overview/kubernetes-pod-overview?var-workload=${workload:percentencode}&var-pod=${__data.fields.fullpod}&${__url_time_range}"
+                      },
+                      {
+                        "title": "Logs of this container",
+                        "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__data.fields.fullpod}/logs?${__url_time_range}&var-ds=loki&var-filters=k8s_pod_name%7C%3D%7C${__data.fields.fullpod}&var-filters=k8s_container_name%7C%3D%7C${__data.fields.Container}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "fullpod"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "From"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "now-30m"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "To"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "now"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Container"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 140
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Restarts"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "-"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Last stop"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "dateTimeFromNow"
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Logs before this stop",
+                        "url": "/a/grafana-lokiexplore-app/explore/k8s_pod_name/${__data.fields.fullpod}/logs?from=${__data.fields.From}&to=${__data.fields.To}&var-ds=loki&var-filters=k8s_pod_name%7C%3D%7C${__data.fields.fullpod}&var-filters=k8s_container_name%7C%3D%7C${__data.fields.Container}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 140
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "-"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Why it stopped"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 220
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "Unknown": {
+                            "index": 0,
+                            "text": "Unknown (often a node restart)"
+                          },
+                          "OOMKilled": {
+                            "index": 1,
+                            "text": "Out of memory (OOMKilled)"
+                          },
+                          "Error": {
+                            "index": 2,
+                            "text": "Crash (Error)"
+                          },
+                          "Completed": {
+                            "index": 3,
+                            "text": "Ended normally (Completed)"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "-"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Problem now"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 190
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "-"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "sortBy": [
+              {
+                "displayName": "Problem now",
+                "desc": true
+              },
+              {
+                "displayName": "Last stop",
+                "desc": true
+              }
+            ]
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "(max by (pod,container) ({__name__=~\"kube_pod(_init)?_container_status_restarts_total\",namespace=\"$namespace\"}) > 0) * on (pod) group_left (short) max by (pod,short) (label_replace(label_replace(last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\",workload=\"$workload\"}[5m]), \"short\", \"$1\", \"pod\", \"(.+)\"), \"short\", \"$1\", \"pod\", \"$workload-(.+)\"))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Restarts"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "max by (pod,container) (kube_pod_container_status_last_terminated_timestamp{namespace=\"$namespace\"}) * 1000 * on (pod) group_left (short) max by (pod,short) (label_replace(label_replace(last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\",workload=\"$workload\"}[5m]), \"short\", \"$1\", \"pod\", \"(.+)\"), \"short\", \"$1\", \"pod\", \"$workload-(.+)\"))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Last"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "(max by (pod,container) (kube_pod_container_status_last_terminated_timestamp{namespace=\"$namespace\"}) - 600) * 1000 * on (pod) group_left (short) max by (pod,short) (label_replace(label_replace(last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\",workload=\"$workload\"}[5m]), \"short\", \"$1\", \"pod\", \"(.+)\"), \"short\", \"$1\", \"pod\", \"$workload-(.+)\"))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "From"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "(max by (pod,container) (kube_pod_container_status_last_terminated_timestamp{namespace=\"$namespace\"}) + 60) * 1000 * on (pod) group_left (short) max by (pod,short) (label_replace(label_replace(last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\",workload=\"$workload\"}[5m]), \"short\", \"$1\", \"pod\", \"(.+)\"), \"short\", \"$1\", \"pod\", \"$workload-(.+)\"))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "To"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "max by (pod,container,reason) (kube_pod_container_status_terminated_reason{namespace=\"$namespace\",reason!=\"Completed\"} or on (pod,container) kube_pod_container_status_last_terminated_reason{namespace=\"$namespace\"}) * on (pod) group_left (short) max by (pod,short) (label_replace(label_replace(last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\",workload=\"$workload\"}[5m]), \"short\", \"$1\", \"pod\", \"(.+)\"), \"short\", \"$1\", \"pod\", \"$workload-(.+)\"))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Why"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "(topk by (pod,container) (1, sum by (pod,container,now) (label_replace(count_over_time({__name__=~\"kube_pod(_init)?_container_status_waiting_reason\",namespace=\"$namespace\",reason!~\"ContainerCreating|PodInitializing\"}[5m]), \"now\", \"$1\", \"reason\", \"(.*)\"))) or label_replace(label_replace(max by (pod) (kube_pod_status_unschedulable{namespace=\"$namespace\"}) > 0, \"now\", \"Unschedulable\", \"\", \"\"), \"container\", \"-\", \"\", \"\")) * on (pod) group_left (short) max by (pod,short) (label_replace(label_replace(last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\",workload=\"$workload\"}[5m]), \"short\", \"$1\", \"pod\", \"(.+)\"), \"short\", \"$1\", \"pod\", \"$workload-(.+)\"))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Now"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "Value #Why": true,
+                  "Value #Now": true
+                },
+                "indexByName": {
+                  "short": 0,
+                  "pod": 8,
+                  "Value #From": 9,
+                  "Value #To": 10,
+                  "container": 1,
+                  "now": 2,
+                  "Value #Restarts": 3,
+                  "Value #Last": 4,
+                  "reason": 5
+                },
+                "renameByName": {
+                  "pod": "fullpod",
+                  "short": "Pod",
+                  "Value #From": "From",
+                  "Value #To": "To",
+                  "container": "Container",
+                  "now": "Problem now",
+                  "Value #Restarts": "Restarts",
+                  "Value #Last": "Last stop",
+                  "reason": "Why it stopped"
+                }
+              }
+            }
+          ]
+        },
         {
           "id": 1,
           "type": "timeseries",
           "title": "CPU Usage",
           "gridPos": {
             "x": 0,
-            "y": 0,
+            "y": 5,
             "h": 6,
             "w": 9
           },
@@ -315,7 +681,7 @@ data:
             "h": 6,
             "w": 8,
             "x": 9,
-            "y": 0
+            "y": 5
           },
           "id": 2,
           "interval": "1m",
@@ -402,7 +768,7 @@ data:
             "h": 6,
             "w": 7,
             "x": 17,
-            "y": 0
+            "y": 5
           },
           "id": 3,
           "options": {
@@ -650,7 +1016,7 @@ data:
             "h": 6,
             "w": 8,
             "x": 0,
-            "y": 6
+            "y": 11
           },
           "id": 4,
           "interval": "1m",
@@ -756,7 +1122,7 @@ data:
             "h": 6,
             "w": 16,
             "x": 8,
-            "y": 6
+            "y": 11
           },
           "id": 5,
           "options": {
@@ -984,7 +1350,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 0,
-            "y": 12
+            "y": 17
           },
           "id": 6,
           "interval": "1m",
@@ -1088,7 +1454,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 12,
-            "y": 12
+            "y": 17
           },
           "id": 7,
           "interval": "1m",
@@ -1192,7 +1558,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 0,
-            "y": 19
+            "y": 24
           },
           "id": 8,
           "interval": "1m",
@@ -1296,7 +1662,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 12,
-            "y": 19
+            "y": 24
           },
           "id": 9,
           "interval": "1m",
@@ -1400,7 +1766,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 0,
-            "y": 26
+            "y": 31
           },
           "id": 10,
           "interval": "1m",
@@ -1504,7 +1870,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 12,
-            "y": 26
+            "y": 31
           },
           "id": 11,
           "interval": "1m",
@@ -1608,7 +1974,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 0,
-            "y": 33
+            "y": 38
           },
           "id": 12,
           "interval": "1m",
@@ -1723,7 +2089,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 12,
-            "y": 33
+            "y": 38
           },
           "id": 13,
           "interval": "1m",
@@ -1838,7 +2204,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 0,
-            "y": 40
+            "y": 45
           },
           "id": 14,
           "interval": "1m",
@@ -1944,7 +2310,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 12,
-            "y": 40
+            "y": 45
           },
           "id": 15,
           "interval": "1m",
@@ -2045,7 +2411,7 @@ data:
             "h": 7,
             "w": 24,
             "x": 0,
-            "y": 47
+            "y": 52
           },
           "id": 16,
           "options": {
@@ -2257,19 +2623,19 @@ data:
               "type": "prometheus",
               "uid": "prometheus"
             },
-            "definition": "query_result(count by (pod) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range])))",
+            "definition": "query_result(sort_desc(max by (pod) (kube_pod_created{namespace=\"$namespace\"}) and on (pod) last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range]) or 0 * count by (pod) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range]))))",
             "includeAll": false,
             "label": "pod",
             "name": "pod",
             "options": [],
             "query": {
               "qryType": 3,
-              "query": "query_result(count by (pod) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range])))",
+              "query": "query_result(sort_desc(max by (pod) (kube_pod_created{namespace=\"$namespace\"}) and on (pod) last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range]) or 0 * count by (pod) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range]))))",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "refresh": 2,
             "regex": "/pod=\"([^\"]+)\"/",
-            "sort": 1,
+            "sort": 0,
             "type": "query"
           }
         ]
@@ -2279,7 +2645,7 @@ data:
         "to": "now"
       },
       "timepicker": {},
-      "timezone": "utc",
+      "timezone": "browser",
       "title": "Kubernetes POD Overview",
       "uid": "kubernetes-pod-overview",
       "version": 2,
