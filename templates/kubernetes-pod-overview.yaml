@@ -66,7 +66,7 @@ data:
           "id": 17,
           "type": "table",
           "title": "Restarts and start problems",
-          "description": "Pods of this app that restarted or cannot start, not only the selected one. Click \"Last stop\" for the logs before it.",
+          "description": "Pods of this app that restarted, failed or cannot start, not only the selected one. Click \"Last stop\" for the logs before it, or the pod for all its logs.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -2623,14 +2623,14 @@ data:
               "type": "prometheus",
               "uid": "prometheus"
             },
-            "definition": "query_result(sort_desc(max by (pod) (last_over_time(kube_pod_created{namespace=\"$namespace\"}[$__range])) and on (pod) last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range])))",
+            "definition": "query_result(sort_desc(max by (pod) (kube_pod_created{namespace=\"$namespace\"}) and on (pod) last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range]) or 0 * count by (pod) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range]))))",
             "includeAll": false,
             "label": "pod",
             "name": "pod",
             "options": [],
             "query": {
               "qryType": 3,
-              "query": "query_result(sort_desc(max by (pod) (last_over_time(kube_pod_created{namespace=\"$namespace\"}[$__range])) and on (pod) last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range])))",
+              "query": "query_result(sort_desc(max by (pod) (kube_pod_created{namespace=\"$namespace\"}) and on (pod) last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range]) or 0 * count by (pod) (last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\", workload=\"$workload\"}[$__range]))))",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "refresh": 2,
