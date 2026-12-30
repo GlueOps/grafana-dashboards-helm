@@ -23,6 +23,19 @@ data:
             "iconColor": "rgba(0, 211, 255, 1)",
             "name": "Annotations & Alerts",
             "type": "dashboard"
+          },
+          {
+            "name": "New version",
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "enable": true,
+            "iconColor": "blue",
+            "step": "60s",
+            "titleFormat": "New version, rollback or restart",
+            "textFormat": "{{`{{replicaset}}{{revision}}`}}",
+            "expr": "((max by (replicaset) (kube_replicaset_spec_replicas{namespace=\"$namespace\",replicaset=~\"$app-[^-]+\"}) > 0) unless (max by (replicaset) (kube_replicaset_spec_replicas{namespace=\"$namespace\",replicaset=~\"$app-[^-]+\"} offset $__interval) > 0) and on () group(kube_replicaset_spec_replicas{namespace=\"$namespace\",replicaset=~\"$app-[^-]+\"} offset $__interval)) or ((max by (revision) (kube_statefulset_status_update_revision{namespace=\"$namespace\",statefulset=\"$app\"}) > 0) unless (max by (revision) (kube_statefulset_status_update_revision{namespace=\"$namespace\",statefulset=\"$app\"} offset $__interval) > 0) and on () group(kube_statefulset_status_update_revision{namespace=\"$namespace\",statefulset=\"$app\"} offset $__interval))"
           }
         ]
       },
@@ -35,7 +48,7 @@ data:
         {
           "title": "Logs of this app",
           "type": "link",
-          "url": "/a/grafana-lokiexplore-app/explore/service/${app:percentencode}/logs?var-filters=service_name%7C%3D%7C${app:percentencode}&var-ds=loki",
+          "url": "/a/grafana-lokiexplore-app/explore/service/${app:percentencode}/logs?var-filters=service_name%7C%3D%7C${app:percentencode}&var-filters=k8s_namespace_name%7C%3D%7C${namespace:percentencode}&var-ds=loki",
           "keepTime": true,
           "includeVars": false,
           "targetBlank": false,
@@ -62,6 +75,7 @@ data:
           "description": "",
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests in this time range, or this app sends no traces.",
               "color": {
                 "fixedColor": "green",
                 "mode": "fixed"
@@ -159,6 +173,7 @@ data:
           },
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests in this time range, or this app sends no traces.",
               "color": {
                 "mode": "palette-classic"
               },
@@ -212,7 +227,7 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 12,
+            "w": 8,
             "x": 6,
             "y": 0
           },
@@ -295,7 +310,7 @@ data:
               "refId": "5XX"
             }
           ],
-          "title": "Requests Count by Status Code per Minute",
+          "title": "Requests/min by status code",
           "transformations": [
             {
               "id": "seriesToRows",
@@ -332,6 +347,7 @@ data:
           "description": "Average over the selected time. Time before the app existed counts as zero.",
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests",
               "color": {
                 "mode": "thresholds"
               },
@@ -351,8 +367,8 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 3,
-            "x": 18,
+            "w": 5,
+            "x": 14,
             "y": 0
           },
           "id": 8,
@@ -386,7 +402,7 @@ data:
               "refId": "B"
             }
           ],
-          "title": "Average requests per minute",
+          "title": "Req/min",
           "type": "gauge"
         },
         {
@@ -397,6 +413,7 @@ data:
           "description": "Share of requests that failed in the selected time. A request counts as failed when the app reports an error, usually status 500 or higher. Not found and other 4xx answers do not count.",
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests",
               "color": {
                 "mode": "thresholds"
               },
@@ -422,8 +439,8 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 3,
-            "x": 21,
+            "w": 5,
+            "x": 19,
             "y": 0
           },
           "id": 9,
@@ -456,7 +473,7 @@ data:
               "refId": "A"
             }
           ],
-          "title": "Overall Error Rate",
+          "title": "Error rate",
           "type": "gauge"
         },
         {
@@ -467,6 +484,7 @@ data:
           "description": "request amount distribution",
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests in this time range, or this app sends no traces.",
               "color": {
                 "mode": "palette-classic"
               },
@@ -655,6 +673,7 @@ data:
           "description": "95 of 100 requests were answered faster than this. Measured over about 10 minutes, longer on long time ranges.",
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests in this time range, or this app sends no traces.",
               "color": {
                 "mode": "palette-classic"
               },
@@ -756,6 +775,7 @@ data:
           "description": "Requests per minute.",
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests in this time range, or this app sends no traces.",
               "color": {
                 "mode": "palette-classic"
               },
@@ -858,6 +878,7 @@ data:
           "description": "Click a request for its traces, which are kept for 7 days: all, slow (slower than its P95) or failed. All numbers cover the selected time. Error Rate is the share of requests that failed, usually with status 500 or higher. Not found and other 4xx answers do not count.",
           "fieldConfig": {
             "defaults": {
+              "noValue": "No requests in this time range, or this app sends no traces.",
               "color": {
                 "mode": "thresholds"
               },
@@ -1132,6 +1153,35 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Page"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "App"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open this app",
+                        "url": "${__data.fields.Page}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Req/s"
                 },
                 "properties": [
@@ -1305,6 +1355,18 @@ data:
               "instant": true,
               "range": false,
               "refId": "Time"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "label_replace(count by (client) (rate(traces_service_graph_request_total{server=\"$app\"}[$__range])) and on (client) label_replace(last_over_time(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\"}[$__range]), \"client\", \"$1\", \"service_name\", \"(.+)\"), \"url\", \"/d/apm-overview/apm-overview?var-app=$1&${__url_time_range}\", \"client\", \"(.+)\")",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Page"
             }
           ],
           "title": "Who calls this app",
@@ -1317,7 +1379,8 @@ data:
               "id": "organize",
               "options": {
                 "excludeByName": {
-                  "Time": true
+                  "Time": true,
+                  "Value #Page": true
                 },
                 "indexByName": {
                   "client": 0,
@@ -1327,6 +1390,7 @@ data:
                 },
                 "renameByName": {
                   "client": "App",
+                  "url": "Page",
                   "Value #Rate": "Req/s",
                   "Value #Errors": "Errors",
                   "Value #Time": "Average time"
