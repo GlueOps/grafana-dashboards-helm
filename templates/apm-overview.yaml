@@ -64,6 +64,26 @@ data:
           "targetBlank": false,
           "icon": "external link",
           "tags": []
+        },
+        {
+          "title": "Failed requests",
+          "type": "link",
+          "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%2F%2F%20Failed%20requests%20of%20${app:percentencode}%2C%20newest%20first.%20Click%20a%20Trace%20ID%20to%20open%20one.%20Empty%3F%20No%20failed%20requests%20in%20this%20time%20range.%5Cn%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20status%3Derror%7D%20with%20%28most_recent%3Dtrue%29%22%2C%22limit%22%3A50%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+          "keepTime": false,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "external link",
+          "tags": []
+        },
+        {
+          "title": "Traces of this app",
+          "type": "link",
+          "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%2F%2F%20Newest%20requests%20of%20${app:percentencode}%2C%20without%20health%20checks.%20Click%20a%20Trace%20ID%20to%20open%20one.%20Empty%3F%20No%20requests%20in%20this%20time%20range%2C%20or%20this%20app%20sends%20no%20traces.%5Cn%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%7D%20with%20%28most_recent%3Dtrue%29%22%2C%22limit%22%3A50%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+          "keepTime": false,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "external link",
+          "tags": []
         }
       ],
       "panels": [
@@ -223,11 +243,72 @@ data:
               },
               "unit": "short"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/2XX/"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "green"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/3XX/"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "blue"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/4XX/"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "orange"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/5XX/"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "h": 6,
-            "w": 8,
+            "w": 6,
             "x": 6,
             "y": 0
           },
@@ -310,7 +391,7 @@ data:
               "refId": "5XX"
             }
           ],
-          "title": "Requests/min by status code",
+          "title": "Requests/min by status",
           "transformations": [
             {
               "id": "seriesToRows",
@@ -344,7 +425,6 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Average over the selected time. Time before the app existed counts as zero.",
           "fieldConfig": {
             "defaults": {
               "noValue": "No requests",
@@ -367,8 +447,8 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 5,
-            "x": 14,
+            "w": 6,
+            "x": 12,
             "y": 0
           },
           "id": 8,
@@ -395,14 +475,14 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__range])) * 60",
+              "expr": "sum(rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[5m])) * 60",
               "hide": false,
               "instant": true,
               "range": false,
               "refId": "B"
             }
           ],
-          "title": "Req/min",
+          "title": "Requests/min (last 5 min)",
           "type": "gauge"
         },
         {
@@ -428,8 +508,12 @@ data:
                     "value": null
                   },
                   {
+                    "color": "orange",
+                    "value": 1
+                  },
+                  {
                     "color": "red",
-                    "value": 10
+                    "value": 5
                   }
                 ]
               },
@@ -439,8 +523,8 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 5,
-            "x": 19,
+            "w": 6,
+            "x": 18,
             "y": 0
           },
           "id": 9,
@@ -473,7 +557,7 @@ data:
               "refId": "A"
             }
           ],
-          "title": "Error rate",
+          "title": "Error rate (whole range)",
           "type": "gauge"
         },
         {
@@ -481,7 +565,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "request amount distribution",
+          "description": "Share of requests that failed, per route, over about 2 minutes. On long time ranges, short peaks look lower. With few requests, one failed request makes a high peak.",
           "fieldConfig": {
             "defaults": {
               "noValue": "No requests in this time range, or this app sends no traces.",
@@ -489,14 +573,51 @@ data:
                 "mode": "palette-classic"
               },
               "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
                 "hideFrom": {
                   "legend": false,
                   "tooltip": false,
                   "viz": false
-                }
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "axisSoftMax": 0.05
               },
+              "min": 0,
               "mappings": [],
-              "unit": "short"
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "percentunit"
             },
             "overrides": []
           },
@@ -508,24 +629,11 @@ data:
           },
           "id": 4,
           "options": {
-            "displayLabels": [
-              "percent"
-            ],
             "legend": {
+              "calcs": [],
               "displayMode": "list",
-              "placement": "right",
-              "showLegend": true,
-              "values": [
-                "percent"
-              ]
-            },
-            "pieType": "donut",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+              "placement": "bottom",
+              "showLegend": true
             },
             "tooltip": {
               "mode": "single",
@@ -540,15 +648,16 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum by (span_name)(increase(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__range]))",
-              "instant": true,
+              "expr": "(sum by (span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval])) or 0 * sum by (span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval]))) / (sum by (span_name) (rate(span_metrics_calls_total{job=~\"($namespace/)?$app\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])) > 0)",
+              "instant": false,
+              "range": true,
+              "interval": "30s",
               "legendFormat": "{{`{{span_name}}`}}",
-              "range": false,
               "refId": "A"
             }
           ],
-          "title": "Request Distribution",
-          "type": "piechart"
+          "title": "Error rate by route",
+          "type": "timeseries"
         },
         {
           "id": 11,
@@ -571,15 +680,12 @@ data:
                   {
                     "color": "green",
                     "value": null
-                  },
-                  {
-                    "color": "red",
-                    "value": 80
                   }
                 ]
               },
               "color": {
-                "mode": "thresholds"
+                "mode": "fixed",
+                "fixedColor": "blue"
               },
               "unit": "ms"
             },
@@ -917,15 +1023,15 @@ data:
                     "value": [
                       {
                         "title": "All traces",
-                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%7D%20with%20%28most_recent%3Dtrue%29%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
                       },
                       {
                         "title": "Slow traces",
-                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20duration%20%3E%20${__data.fields.P95.numeric}ms%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20duration%20%3E%20${__data.fields.P95.numeric}ms%7D%20with%20%28most_recent%3Dtrue%29%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
                       },
                       {
                         "title": "Failed traces",
-                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20status%3Derror%7D%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D%5C%22${app:percentencode}%5C%22%20%26%26%20%28resource.service.namespace%3D%5C%22$namespace%5C%22%20%7C%7C%20resource.service.namespace%3Dnil%29%20%26%26%20kind%3Dserver%20%26%26%20name%3D%60${__data.fields.Request:percentencode}%60%20%26%26%20%28span.user_agent.original%3Dnil%20%7C%7C%20span.user_agent.original%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20%28span.http.user_agent%3Dnil%20%7C%7C%20span.http.user_agent%21~%5C%22%28kube-probe%7CELB-HealthChecker%7CGoogleHC%7CPrometheus%29%2F.%2A%5C%22%29%20%26%26%20status%3Derror%7D%20with%20%28most_recent%3Dtrue%29%22%2C%22limit%22%3A20%2C%22tableType%22%3A%22traces%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
                       }
                     ]
                   }
@@ -1433,6 +1539,35 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Page"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "App"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open this app",
+                        "url": "${__data.fields.Page}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Req/s"
                 },
                 "properties": [
@@ -1606,6 +1741,18 @@ data:
               "instant": true,
               "range": false,
               "refId": "Time"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "label_replace(count by (server) (rate(traces_service_graph_request_total{client=\"$app\"}[$__range])) and on (server) label_replace(last_over_time(span_metrics_calls_total{job=~\"$namespace/.*|[^/]+\"}[$__range]), \"server\", \"$1\", \"service_name\", \"(.+)\"), \"url\", \"/d/apm-overview/apm-overview?var-app=$1&${__url_time_range}\", \"server\", \"(.+)\")",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "Page"
             }
           ],
           "title": "What this app calls",
@@ -1618,7 +1765,8 @@ data:
               "id": "organize",
               "options": {
                 "excludeByName": {
-                  "Time": true
+                  "Time": true,
+                  "Value #Page": true
                 },
                 "indexByName": {
                   "server": 0,
@@ -1630,7 +1778,8 @@ data:
                   "server": "App",
                   "Value #Rate": "Req/s",
                   "Value #Errors": "Errors",
-                  "Value #Time": "Average time"
+                  "Value #Time": "Average time",
+                  "url": "Page"
                 }
               }
             }
