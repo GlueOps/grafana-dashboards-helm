@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.7.0...v0.8.0) (2026-12-31)
+
+
+### Features
+
+* show ready pods and error rate by route ([#35](https://github.com/GlueOps/grafana-dashboards-helm/issues/35)) ([fd588d5](https://github.com/GlueOps/grafana-dashboards-helm/commit/fd588d5e5afe241ad01cbfed336347d991fe91d9))
+
 ## [0.7.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.6.0...v0.7.0) (2026-12-30)
 
 
