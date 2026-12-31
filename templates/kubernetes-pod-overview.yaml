@@ -63,10 +63,10 @@ data:
       ],
       "panels": [
         {
-          "id": 17,
-          "type": "table",
-          "title": "Restarts and start problems",
-          "description": "Pods of this app that restarted, failed or cannot start, not only the selected one. Click \"Last stop\" for the logs before it, or the pod for all its logs.",
+          "id": 18,
+          "type": "stat",
+          "title": "Ready pods",
+          "description": "Pods that can receive requests, out of the number this app should have. Low for a few minutes after a deploy is normal. Pods of the old version count too, so check Pod problems for a new version that does not start.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -74,12 +74,88 @@ data:
           "gridPos": {
             "x": 0,
             "y": 0,
-            "w": 24,
+            "w": 5,
             "h": 5
           },
           "fieldConfig": {
             "defaults": {
-              "noValue": "No restarts or start problems",
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#808080",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 0
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.001
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "textMode": "name",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "editorMode": "code",
+              "expr": "label_join(count_values(\"ready\", clamp_max((max(kube_deployment_status_replicas_ready{namespace=\"$namespace\",deployment=\"$workload\"}) or max(kube_statefulset_status_replicas_ready{namespace=\"$namespace\",statefulset=\"$workload\"}) or max(kube_daemonset_status_number_ready{namespace=\"$namespace\",daemonset=\"$workload\"})), scalar((max(kube_deployment_spec_replicas{namespace=\"$namespace\",deployment=\"$workload\"}) or max(kube_statefulset_replicas{namespace=\"$namespace\",statefulset=\"$workload\"}) or max(kube_daemonset_status_desired_number_scheduled{namespace=\"$namespace\",daemonset=\"$workload\"}))))) * on () group_left (wanted) count_values(\"wanted\", (max(kube_deployment_spec_replicas{namespace=\"$namespace\",deployment=\"$workload\"}) or max(kube_statefulset_replicas{namespace=\"$namespace\",statefulset=\"$workload\"}) or max(kube_daemonset_status_desired_number_scheduled{namespace=\"$namespace\",daemonset=\"$workload\"})) > 0) * on () group_left () ((max(kube_deployment_status_replicas_ready{namespace=\"$namespace\",deployment=\"$workload\"}) or max(kube_statefulset_status_replicas_ready{namespace=\"$namespace\",statefulset=\"$workload\"}) or max(kube_daemonset_status_number_ready{namespace=\"$namespace\",daemonset=\"$workload\"})) / ((max(kube_deployment_spec_replicas{namespace=\"$namespace\",deployment=\"$workload\"}) or max(kube_statefulset_replicas{namespace=\"$namespace\",statefulset=\"$workload\"}) or max(kube_daemonset_status_desired_number_scheduled{namespace=\"$namespace\",daemonset=\"$workload\"})) > 0)), \"text\", \" of \", \"ready\", \"wanted\") or on () label_replace(((max(kube_deployment_spec_replicas{namespace=\"$namespace\",deployment=\"$workload\"}) or max(kube_statefulset_replicas{namespace=\"$namespace\",statefulset=\"$workload\"}) or max(kube_daemonset_status_desired_number_scheduled{namespace=\"$namespace\",daemonset=\"$workload\"})) == 0) - 1, \"text\", \"Scaled to 0\", \"\", \"\") or on () label_replace(vector(-1), \"text\", \"-\", \"\", \"\")",
+              "legendFormat": "{{`{{text}}`}}",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "type": "table",
+          "title": "Pod problems",
+          "description": "Pods of this app that restarted, failed, cannot start or are not ready, not only the selected one. Not ready means the readiness check fails, so the pod gets no requests. The logs often show why; for the full message, open the pod in Argo CD. Click \"Last stop\" for the logs before it, or the pod for all its logs.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 5,
+            "y": 0,
+            "w": 19,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "No pod problems",
               "custom": {
                 "align": "left",
                 "cellOptions": {
@@ -351,7 +427,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "(topk by (pod,container) (1, sum by (pod,container,now) (label_replace(count_over_time({__name__=~\"kube_pod(_init)?_container_status_waiting_reason\",namespace=\"$namespace\",reason!~\"ContainerCreating|PodInitializing\"}[5m]), \"now\", \"$1\", \"reason\", \"(.*)\"))) or label_replace(label_replace(max by (pod) (kube_pod_status_unschedulable{namespace=\"$namespace\"}) > 0, \"now\", \"Unschedulable\", \"\", \"\"), \"container\", \"-\", \"\", \"\")) * on (pod) group_left (short) max by (pod,short) (label_replace(label_replace(last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\",workload=\"$workload\"}[5m]), \"short\", \"$1\", \"pod\", \"(.+)\"), \"short\", \"$1\", \"pod\", \"$workload-(.+)\"))",
+              "expr": "(topk by (pod,container) (1, sum by (pod,container,now) (label_replace(count_over_time({__name__=~\"kube_pod(_init)?_container_status_waiting_reason\",namespace=\"$namespace\",reason!~\"ContainerCreating|PodInitializing\"}[5m]), \"now\", \"$1\", \"reason\", \"(.*)\"))) or label_replace(label_replace(max by (pod) (kube_pod_status_unschedulable{namespace=\"$namespace\"}) > 0, \"now\", \"Unschedulable\", \"\", \"\"), \"container\", \"-\", \"\", \"\") or on (pod) label_replace(max by (pod,container) (max_over_time(kube_pod_container_status_ready{namespace=\"$namespace\"}[5m])) == 0 and on (pod) (time() - kube_pod_created{namespace=\"$namespace\"} > 300) and on (pod) (kube_pod_status_phase{namespace=\"$namespace\",phase=~\"Pending|Running\"} == 1), \"now\", \"Not ready for 5 minutes\", \"\", \"\")) * on (pod) group_left (short) max by (pod,short) (label_replace(label_replace(last_over_time(namespace_workload_pod:kube_pod_owner:relabel{namespace=\"$namespace\",workload=\"$workload\"}[5m]), \"short\", \"$1\", \"pod\", \"(.+)\"), \"short\", \"$1\", \"pod\", \"$workload-(.+)\"))",
               "format": "table",
               "instant": true,
               "range": false,
