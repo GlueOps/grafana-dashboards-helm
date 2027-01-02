@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.8.0...v0.9.0) (2027-01-02)
+
+
+### Features
+
+* show broken log alert rules in the Loki dashboard ([#37](https://github.com/GlueOps/grafana-dashboards-helm/issues/37)) ([07661fb](https://github.com/GlueOps/grafana-dashboards-helm/commit/07661fbd1e9ea2fbc27bbb12ffdb9e14f97a575c))
+
 ## [0.8.0](https://github.com/GlueOps/grafana-dashboards-helm/compare/v0.7.0...v0.8.0) (2026-12-31)
 
 
